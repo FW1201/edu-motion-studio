@@ -2,8 +2,10 @@
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
 from build_captions import at
+from lung_model import resolve_lungs
 from style_apply import load_style, tokens_css
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -109,7 +111,10 @@ def encode(data):
     return json.dumps(data, ensure_ascii=False, allow_nan=False).replace('<', r'\u003c')
 
 
-def render(scene):
+def render(scene, meshes=None):
+    if bool(meshes) != (scene.get('model', {}).get('kind') == 'open'):
+        raise ValueError('模型來源與網格不符')
+    script = 'lungs_hra' if meshes else scene['topic']
     assets = ROOT / 'assets'
     vendor = assets / 'vendor'
     html = read(TEMPLATE / 'stage.html')
@@ -117,7 +122,7 @@ def render(scene):
         'TOKENS': css(),
         'THREE': '/*' + read(vendor/'three.LICENSE') + '*/\n' + read(vendor/'three.min.js'),
         'KIT': read(assets/'styles'/'three-kit.js'),
-        'MODEL': read(TEMPLATE / (scene['topic'] + '.js')),
+        'MODEL': read(TEMPLATE / (script + '.js')).replace('/*MESHES*/', encode(meshes)),
         'PLAYER': read(TEMPLATE / 'player.js'),
         'DATA': encode(scene),
     }
@@ -139,12 +144,17 @@ def main():
     cli.add_argument('--gallery', action='store_true', help='五科離線導覽頁')
     cli.add_argument('--list', action='store_true', help='列出示範、參數與四個動作錨點')
     cli.add_argument('-o', '--out', type=Path)
+    cli.add_argument('--model', choices=['auto', 'open', 'cached', 'procedural'],
+                     help='肺部單科預設 auto，open 需開放模型，cached 只查快取，procedural 自建')
+    cli.add_argument('--cache-dir', type=Path, help='指定肺部模型快取目錄')
     cli.add_argument('--value', type=float, help='實驗參數')
     cli.add_argument('--sync', type=Path, help='自訂時間或旁白錨點 JSON')
     cli.add_argument('--timeline', type=Path, help='字幕 timeline.json')
     cli.add_argument('--vo', type=Path, help='逐幕 .align.json 所在目錄')
     cli.add_argument('--report', type=Path, help='實際幀表、投影目標與視角 JSON')
     a = cli.parse_args()
+    if (a.model or a.cache_dir) and a.topic != 'lungs':
+        cli.error('--model、--cache-dir 僅適用於 lungs 單科')
     if a.gallery:
         if not a.out or a.topic or a.list or a.value is not None or a.sync or a.timeline or a.vo or a.report:
             cli.error('總覽頁用法 --gallery -o lab.html')
@@ -167,7 +177,16 @@ def main():
             cli.error('使用對時資料時需一併提供 --sync、--timeline、--vo')
         data = compile_scene(a.topic, json.loads(read(a.sync)) if a.sync else None,
                              json.loads(read(a.timeline)) if a.timeline else None, a.vo, a.value)
-        html = render(data)
+        meshes = None
+        if a.topic == 'lungs':
+            model, meshes = resolve_lungs(a.model or 'auto', a.cache_dir)
+            data['model'] = model
+            if meshes:
+                source = model['source']
+                print(f"採用 {source['title']} ({model['origin']}) · {source['license']} · {source['asset_url']}")
+            else:
+                print('使用自建肺部模型 · ' + model['reason'], file=sys.stderr)
+        html = render(data, meshes)
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(html, encoding='utf-8')
         if a.report:

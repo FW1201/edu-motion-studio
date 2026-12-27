@@ -1,5 +1,7 @@
 # 視覺資源：元件庫與開放授權素材
 
+3D 物件請先讀[模型來源分流](model-sourcing.md)，保留原作、專案與授權連結。
+
 ## 1. 元件庫 `assets/styles/kit.css`
 
 所有元件只讀 `tokens.css` 的變數，換風格不用改程式。動畫進度用 CSS 變數讓 GSAP 補間（`--p`、`--draw`），不用 CSS transition。

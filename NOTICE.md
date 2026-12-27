@@ -31,6 +31,12 @@ v2 以前（commit `b6c1241` 之前）的版本以 MIT 發布，已取得那些�
 | [AI 3D Animator](https://github.com/matinsizen/ai-3d-animator-skill/tree/9f3a91fe651c4a61d78084cfc260f48a118913bf) © 2026 matinsizen | MIT | 幀表、鏡頭設計、重播驗證 |
 | [Inkworks](https://github.com/Moh4696/inkworks-skill/tree/8769b7d4191088a94448294d7bd28ae84d34906c) © 2026 exploraX | MIT | 工程圖虛實線、標註分欄、單一參數與可拖曳時間軸 |
 
+## HuBMAP 肺部模型與示範圖
+
+[Kristen Browne、Heidi Schlehlein（2022），3D Reference Organ for Lung, Male v1.2](https://doi.org/10.48539/HBM787.FWXN.723)，[HuBMAP CCF 3D Reference Object Library](https://github.com/hubmapconsortium/ccf-3d-reference-object-library)，資料來自美國國家醫學圖書館 Visible Human Male。[原始 GLB](https://github.com/hubmapconsortium/ccf-3d-reference-object-library/blob/f1a3a63f110e27ff0736047d52d04dba5d3087f9/VH_Male/v1.2/VH_M_Lung.glb) 按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授權，見[作品授權紀錄](https://github.com/hubmapconsortium/hra-kg/blob/7950003fff8a837f252551eb777055cfd8186e6d/digital-objects/ref-organ/lung-male/v1.2/raw/metadata.yaml)。
+
+原始模型按需下載。開放模型版講義與 `examples/science-3d/lungs-hubmap.png` 選取肺段和氣道、重設比例及材質，另以程式加入呼吸形變、橫膈和氣流示意。轉載請保留原作署名與授權。
+
 ## 其他第三方
 
 | 項目 | 授權 | 位置 |

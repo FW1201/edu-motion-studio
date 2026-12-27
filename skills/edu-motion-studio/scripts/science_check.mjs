@@ -12,7 +12,14 @@ async function check(browser,file) {
   await page.goto(pathToFileURL(file).href);
   assert.deepEqual(errors,[]);
   assert.ok(await page.evaluate(()=>window.__ready),'未就緒，請檢查 WebGL');
-  const {topic,cues,frames,fps,parameter}=await page.evaluate(()=>lesson);
+  const {topic,cues,frames,fps,parameter,model}=await page.evaluate(()=>lesson);
+  if (model?.kind==='open') {
+    const links=await page.locator('#credits a').evaluateAll(items=>items.map(a=>a.href));
+    for (const field of ['project_url','asset_url','license_url','doi']) {
+      assert.ok(links.includes(model.source[field]),'缺少來源連結 '+field);
+    }
+    assert.ok(await page.locator('#credits').isVisible());
+  }
   const metric=()=>page.locator('#stats').textContent();
   await page.setViewportSize({width:390,height:844});
   for (let i=0;i<cues.length;i++) {
@@ -51,6 +58,17 @@ async function check(browser,file) {
   async function inspect(f) {
     const state=await page.evaluate(t=>{
       window.__seek(t);
+      if (lesson.model?.kind==='open' && !document.querySelector('#pin').hidden) {
+        const target=cues.filter(c=>c.frame<=frame).at(-1).target;
+        const names={trachea:'trachea',bronchus:'right_main_bronchus',diaphragm:'diaphragm',
+          lung:'left_anterior_bronchopulmonary_segment'};
+        const obj=scene.getObjectByName(names[target]);
+        const local=obj.worldToLocal(V(...scene.userData.anchor));
+        const vertex=V(), pos=obj.geometry.attributes.position;
+        let closest=Infinity;
+        for (let i=0;i<pos.count;i++) closest=Math.min(closest,local.distanceTo(vertex.fromBufferAttribute(pos,i)));
+        if (closest>1e-4) throw new Error('錨點偏離網格 '+target);
+      }
       const dot=document.querySelector('svg circle');
       const pin=document.querySelector('#pin').getBoundingClientRect();
       const rect=document.querySelector('#stage').getBoundingClientRect();

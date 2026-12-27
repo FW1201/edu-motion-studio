@@ -8,7 +8,8 @@ function capture() {
   scene.traverseVisible(obj => {
     const mat = obj.material;
     if (!obj.isMesh || !mat.isMeshStandardMaterial) return;
-    const shell = lesson.topic === 'lungs' && obj.geometry.type === 'SphereGeometry' && mat.transparent;
+    const shell = lesson.topic === 'lungs' && mat.transparent &&
+      (obj.userData.lungShell === true || obj.geometry.type === 'SphereGeometry');
     if (!shell && mat.transparent) return;
     const geo = obj.geometry, attr = geo.attributes;
     const matrices = [];

@@ -90,9 +90,34 @@ node skills/edu-motion-studio/scripts/render_seek.mjs out/map.html out/map.mp4 -
 
 開啟 `out/lab.html` 切換五科。拖模型旋轉、拉滑桿改實驗值、點章節回到對應動作。左右鍵逐格移動。每個動作對應起始幀、世界座標、標籤與鏡頭角度。影片使用生成時的實驗值和視角。預設 16 秒、30 fps，用 `--sync examples/science-3d/preview.json` 可改成 10 秒、24 fps。
 
+### 具體建模先找開放模型
+
+> 「做一段肺部呼吸循環，半透明顯示氣道，吸氣時讓橫膈下降。附模型來源和授權連結。」
+
+技能先查已驗證的快取，再上網找能合法改作和公開分享的模型。只缺部分結構時自行補上，找不到合適版本時自行建模並說明原因。磁場線、數學表面和等高線仍按公式或資料生成。
+
+![HuBMAP 肺部模型第 300 格，右主支氣管標記與 Blender Cycles 光影](examples/science-3d/lungs-hubmap.png)
+
+上圖與單科 `lungs` 採用 [HuBMAP CCF 3D Reference Object Library](https://github.com/hubmapconsortium/ccf-3d-reference-object-library) 的 [3D Reference Organ for Lung, Male v1.2](https://doi.org/10.48539/HBM787.FWXN.723)，Kristen Browne、Heidi Schlehlein（2022），[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。取肺段與氣道，調整材質、比例，補上橫膈、氣流與呼吸形變。動作為教學示意。
+
+```bash
+python skills/edu-motion-studio/scripts/science_3d.py lungs --model auto -o out/lungs.html --report out/lungs.json
+node skills/edu-motion-studio/scripts/science_check.mjs out/lungs.html
+python skills/edu-motion-studio/scripts/model_gate.py find heart
+```
+
+| 單科肺部選項 | 行為 |
+|---|---|
+| `--model auto`（預設） | 優先快取，缺檔或損壞時下載約 6.36 MB，校驗失敗或斷網時自建 |
+| `--model open` | 必須取得通過校驗的開放模型，否則報錯 |
+| `--model cached` | 離線查快取，無可用版本就自建 |
+| `--model procedural` | 直接用原本的自建示意模型，不讀快取、不連網 |
+
+五科總覽維持自建版。HTML 內嵌網格，可離線播放，並附原始檔、專案與授權連結。MP4 保留畫面署名和來源中繼資料，社群貼文也請附來源。重用可以減少重複建模，效益取決於審核、降面和綁定動作的成本。其他具體物件可查詢 HuBMAP 及 [Khronos](https://github.com/KhronosGroup/glTF-Sample-Assets) 候選，需逐件審核和客製動作。詳見[來源紀錄、快取與新增模型](skills/edu-motion-studio/references/model-sourcing.md)。
+
 ### 何時用 Blender 提高畫質
 
-想看肺部輪廓、山脊陰影或原子表面的反光，可以說「幫我用 Blender 算一張吸氣末的畫面，和原版比較，保留右支氣管標籤」。以下是同一幀的實際截圖，左欄用 WebGL，右欄用 Blender Cycles 處理模型光影。兩欄共用原本的鏡頭、標記和幀表。
+想看肺部輪廓、山脊陰影或原子表面的反光，可以說「幫我用 Blender 算一張吸氣末的畫面，和原版比較，保留右支氣管標籤」。下方比較圖使用原版自建肺部，重現時加 `--model procedural`。以下是同一幀的實際截圖，左欄用 WebGL，右欄用 Blender Cycles 處理模型光影。兩欄共用原本的鏡頭、標記和幀表。
 
 ![第 330 格的等高線、肺部和分子，左欄 WebGL，右欄 Blender Cycles](examples/science-3d/blender.png)
 

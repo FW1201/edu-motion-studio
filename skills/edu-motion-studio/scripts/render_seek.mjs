@@ -229,8 +229,10 @@ async function movie() {
   const started = Date.now();
   if (!Number.isInteger(frames) || frames < 1) throw new Error('輸出範圍至少需要一格');
   await draw(t0);
+  const credit = await page.evaluate(() => window.__modelCredit);
   const ff = spawn('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', useBlender ? 'png' : 'mjpeg', '-i', '-',
     ...(audio ? ['-ss', String(t0), '-i', audio, '-c:a', 'aac', '-b:a', '192k', '-shortest'] : []),
+    ...(credit ? ['-metadata', 'comment=' + credit] : []),
     '-c:v', 'libx264', '-preset', 'medium', '-crf', opt('crf', '18'), '-pix_fmt', 'yuv420p', '-r', String(fps), '-movflags', '+faststart', out],
     { stdio: ['pipe', 'inherit', 'inherit'] });
   try {

@@ -21,6 +21,11 @@ h2 { color:var(--primary); margin:0; font-size:1.42em }
 p { margin:.4em 0 1.2em; font-size:1.12em }
 #note { font-size:.84em; color:var(--ink-2); padding-top:1em; border-top:1px solid var(--grid-major) }
 #panel { min-width:0 }
+#credits { font-size:.8em; line-height:1.5; margin-top:.65em; color:var(--ink-2) }
+#credits a { color:var(--accent); text-underline-offset:.2em }
+.film header:has(#credit-line:not([hidden])) { white-space:nowrap; letter-spacing:.04em; gap:.7em }
+#credit-line { font-size:.7em; letter-spacing:0; color:var(--ink-2) }
+body:not(.film) #credit-line { display:none }
 #stage {
   position:relative; width:100%; height:min(54vh,38vw); cursor:grab; touch-action:none;
   background:radial-gradient(ellipse at 50% 52%,color-mix(in srgb,var(--accent) 12%,var(--surface)),var(--bg) 80%);
@@ -63,9 +68,9 @@ input { accent-color:var(--accent); flex:1; min-width:0; margin:0; cursor:pointe
 }
 </style>
 <main>
-<header><b>自然科立體實驗室</b><span id="subject"></span><span id="counter"></span></header>
+<header><b>自然科立體實驗室</b><span id="subject"></span><span id="credit-line" hidden></span><span id="counter"></span></header>
 <section>
-<article><div id="tag"></div><h1></h1><h2></h2><p></p><div id="note"></div></article>
+<article><div id="tag"></div><h1></h1><h2></h2><p></p><div id="note"></div><div class="interactive" id="credits" hidden></div></article>
 <div id="panel">
   <div id="stage" role="img" aria-label="拖曳可旋轉模型">
     <svg aria-hidden="true"><line stroke="var(--primary)" stroke-width="1.5"/><circle r="5" stroke="var(--bg)" stroke-width="2" fill="var(--primary)"/></svg>

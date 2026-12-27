@@ -2,6 +2,8 @@
 
 先寫一句能驗證的問題，例如「把磁場探針移到兩倍遠，讀值會剩多少？」指定實驗的可動參數、不變量與單位，讓學生先預測，再做一次只改一個量的對照。
 
+器官等具體物件先走[來源分流](model-sourcing.md)。`lungs` 單科預設優先採用 HuBMAP 開放模型，首次可能連網。禁用網路可傳 `--model cached` 或 `--model procedural`。五科總覽及其他四個題型直接以程式生成。
+
 ## 直接製作五種單檔講義
 
 從技能目錄執行。只產生 HTML 需要 Python 3。匯出與驗收另需 Node 22+、Playwright Chromium 及 ffmpeg。使用支援 WebGL 的瀏覽器離線開啟。單檔內嵌 Three.js、授權與風格卡。

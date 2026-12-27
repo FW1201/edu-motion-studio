@@ -1,0 +1,15 @@
+{
+  "title": "3D Reference Organ for Lung, Male v1.2",
+  "creators": "Kristen Browne & Heidi Schlehlein (2022)",
+  "publisher": "HuBMAP",
+  "doi": "https://doi.org/10.48539/HBM787.FWXN.723",
+  "project": "hubmapconsortium/ccf-3d-reference-object-library",
+  "revision": "f1a3a63f110e27ff0736047d52d04dba5d3087f9",
+  "path": "VH_Male/v1.2/VH_M_Lung.glb",
+  "license": "CC-BY-4.0",
+  "license_source": "https://github.com/hubmapconsortium/hra-kg/blob/7950003fff8a837f252551eb777055cfd8186e6d/digital-objects/ref-organ/lung-male/v1.2/raw/metadata.yaml",
+  "manifest": "https://github.com/hubmapconsortium/hra-kg/blob/7950003fff8a837f252551eb777055cfd8186e6d/digital-objects/ref-organ/lung-male/v1.2/raw/raw.manifest.csv",
+  "bytes": 6355840,
+  "sha256": "e64351b72b0bc5289a4dc32ba2b402b9c974f9ec0b1972bf06b436864f917913",
+  "credit": "Visible Human Male data provided by the National Library of Medicine."
+}

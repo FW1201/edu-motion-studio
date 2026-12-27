@@ -60,6 +60,24 @@ document.title=$('h1').textContent=lesson.title;
 $('#tag').textContent=lesson.tag;
 $('#subject').textContent=lesson.subject;
 $('#note').textContent=lesson.note;
+if (lesson.model?.kind==='open') {
+  const s=lesson.model.source;
+  const split=lesson.title.indexOf('，')+1;
+  if (split) $('h1').replaceChildren(lesson.title.slice(0,split),document.createElement('br'),lesson.title.slice(split));
+  const credits=$('#credits'), line=$('#credit-line');
+  const link=(text,url)=>{
+    const a=document.createElement('a');
+    a.href=url; a.textContent=text; a.target='_blank'; a.rel='noopener noreferrer';
+    return a;
+  };
+  credits.hidden=line.hidden=false;
+  credits.append(link(s.publisher,s.project_url),' · ',link(s.title,s.doi),document.createElement('br'),
+    s.creators,' · ',link(s.license,s.license_url),document.createElement('br'),
+    s.changes,' ',link('原始模型',s.asset_url));
+  line.textContent=s.publisher+' · '+s.creators+' · '+s.license+' 改作 · '+s.doi.replace('https://doi.org/','');
+  window.__modelCredit=[s.title,s.creators,s.publisher,s.credit,s.doi,s.project_url,s.asset_url,
+    s.license,s.license_url,s.changes].join(' | ');
+}
 const model=makeModel();
 let frame=0, index=-2, yaw=0, pitch=0, raf=null, film=false;
 function project(point,label) {
