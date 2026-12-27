@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自然科立體實驗室</title>
+<style>
+/*TOKENS*/
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body); font-size:clamp(1rem,1.39vw,2rem); line-height:1.6 }
+main { width:94%; margin:auto; padding:2vh 0; display:grid; gap:1.6vh }
+header, footer, nav, .tools, #stats { display:flex; align-items:center; gap:1em }
+header { border-bottom:1px solid var(--grid-major); padding-bottom:.7em; letter-spacing:.12em }
+header b { font-size:.9em }
+#subject { color:var(--accent); margin-right:auto }
+#counter, #stats, #stamp, #reading { font:1em var(--font-mono); font-variant-numeric:tabular-nums }
+#counter { color:var(--ink-2); font-size:.82em }
+section { display:grid; grid-template-columns:31% 66%; justify-content:space-between; align-items:center }
+#tag { color:var(--accent); font-weight:700; letter-spacing:.14em }
+h1 { font:var(--w-display) 2.25em/1.27 var(--font-display); margin:.35em 0 .8em; text-wrap:balance }
+h2 { color:var(--primary); margin:0; font-size:1.42em }
+p { margin:.4em 0 1.2em; font-size:1.12em }
+#note { font-size:.84em; color:var(--ink-2); padding-top:1em; border-top:1px solid var(--grid-major) }
+#panel { min-width:0 }
+#stage {
+  position:relative; width:100%; height:min(54vh,38vw); cursor:grab; touch-action:none;
+  background:radial-gradient(ellipse at 50% 52%,color-mix(in srgb,var(--accent) 12%,var(--surface)),var(--bg) 80%);
+  border:1px solid var(--grid-major); overflow:hidden; user-select:none
+}
+#stage:active { cursor:grabbing }
+canvas,svg { display:block; position:absolute; inset:0; width:100%!important; height:100%!important }
+#pin { position:absolute; transform:translate(-50%,-50%); background:var(--surface); color:var(--primary);
+  border:1px solid var(--primary); padding:.18em .54em; font-size:.9em; white-space:nowrap; font-weight:700 }
+#stats { justify-content:center; gap:1.7em; font-size:1em; padding:.7em .2em; background:var(--surface); color:var(--accent) }
+nav { gap:.5em }
+button { font:inherit; cursor:pointer; color:inherit; background:var(--surface);
+  padding:.38em .8em; border:1px solid var(--grid-major); border-radius:.25em }
+button:hover, button:focus-visible { border-color:var(--accent) }
+nav button { flex:1; text-align:left; font-size:.95em; border:0; border-top:2px solid var(--grid-major); border-radius:0 }
+nav button[aria-current=true] { color:var(--primary); border-color:currentColor; background:var(--hl) }
+nav span { font:.84em var(--font-mono); margin-right:1em }
+#play { color:var(--bg); background:var(--accent); font-weight:700 }
+#stamp { font-size:.9em }
+input { accent-color:var(--accent); flex:1; min-width:0; margin:0; cursor:pointer }
+#reading { color:var(--accent) }
+.tools,footer { font-size:.9em }
+.tools { padding:.65em 0 0 }
+.film .interactive,[hidden] { display:none!important }
+.film main { height:97vh; grid-template-rows:auto 1fr auto; gap:1vh }
+.film #stage { height:61vh }
+.film { font-size:1.58vw }
+@media(max-width:850px) {
+  body:not(.film) section { display:flex; flex-direction:column; gap:1em }
+  body:not(.film) #panel { width:100%; order:-1 }
+  body:not(.film) #stage { height:64vw }
+  body:not(.film) header,body:not(.film) #stats { font-size:.82em; gap:.5em; letter-spacing:0 }
+  body:not(.film) h1 { margin:.25em 0; font-size:1.6em }
+  body:not(.film) p { margin-bottom:.4em; font-size:1em }
+  body:not(.film) article { width:100% }
+  body:not(.film) nav button { text-align:center; padding:.5em .1em; font-size:.83em }
+  body:not(.film) nav span { display:none }
+  body:not(.film) #pin { font-size:.78em }
+  body:not(.film) #counter { display:none }
+}
+</style>
+<main>
+<header><b>自然科立體實驗室</b><span id="subject"></span><span id="counter"></span></header>
+<section>
+<article><div id="tag"></div><h1></h1><h2></h2><p></p><div id="note"></div></article>
+<div id="panel">
+  <div id="stage" role="img" aria-label="拖曳可旋轉模型">
+    <svg aria-hidden="true"><line stroke="var(--primary)" stroke-width="1.5"/><circle r="5" stroke="var(--bg)" stroke-width="2" fill="var(--primary)"/></svg>
+    <div id="pin"></div>
+  </div>
+  <div id="stats"></div>
+  <div class="interactive tools">
+    <label for="param"></label><input id="param" type="range"><output id="reading"></output><button id="reset">還原視角</button>
+  </div>
+</div>
+</section>
+<nav aria-label="前往動作錨點"></nav>
+<footer class="interactive"><button id="play">播放</button><input type="range" id="scrub" min="0" step="1" aria-label="逐格時間軸"><time id="stamp"></time></footer>
+</main>
+<script>/*THREE*/</script>
+<script>/*KIT*/</script>
+<script>
+'use strict';
+const lesson=/*DATA*/;
+/*MODEL*/
+/*PLAYER*/
+</script>
+</html>

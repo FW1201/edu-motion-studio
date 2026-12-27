@@ -12,6 +12,7 @@
 //   node render_seek.mjs compositions/demo.html out/stills/ --at 3,12.5 --overlap   # 截圖＋檢查重疊（文字疊文字、物件壓字、線條穿字、字出畫面）
 //   node render_seek.mjs compositions/demo.html - --scan 0.25                   # 不截圖，整支片每 0.25 秒檢查一次重疊
 //   node render_seek.mjs page.html out.mp4 --gl                              # 3D（three-kit）：開 WebGL（SwiftShader），headless 也能畫
+//   node render_seek.mjs lungs.html out.mp4 --blender --samples 32      # Cycles 與 WebGL 合成
 //   刻意的重疊（便利貼貼在視窗上、標籤疊在圖上）在元素上加 data-overlap-ok 就不報；
 //   刻意蓋住整個畫面的圖層（片尾卡、全螢幕插入畫面）加 data-cover：它底下被蓋住的字不報，它自己裡面的東西照樣檢查
 // 需求：ffmpeg、playwright（npm i playwright；雲端環境可設 PLAYWRIGHT_PATH 指向已安裝的模組）
@@ -31,18 +32,28 @@ const args = process.argv.slice(2);
 const [page_, out] = args;
 if (!page_ || !out) { console.error('用法：node render_seek.mjs page.html out.mp4 [--fps 30] [--size 1920x1080] [--audio mix.wav]'); process.exit(1); }
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i > 0 ? args[i + 1] : d; };
-const fps = +opt('fps', 30), [W, H] = opt('size', '1920x1080').split('x').map(Number);
+const [W, H] = opt('size', '1920x1080').split('x').map(Number);
 const at = opt('at'), scan = opt('scan'), overlap = args.includes('--overlap') || !!scan;
 
-const gl = args.includes('--gl');
+const useBlender = args.includes('--blender');
+if (useBlender && scan) throw new Error('版面掃描請用 --gl --scan');
+if (args.includes('--samples') && !useBlender) throw new Error('--samples 需要 --blender');
+const gl = useBlender || args.includes('--gl');
 const browser = await pw.chromium.launch({ args: ['--hide-scrollbars', '--force-color-profile=srgb',
   ...(gl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] : [])] });
 const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
 page.on('pageerror', e => console.error('頁面錯誤：', e.message));
 await page.goto('file://' + path.resolve(page_));
+if (useBlender && !await page.evaluate(() => window.__ready === true)) {
+  await browser.close();
+  throw new Error('--blender 需要自然科單科頁面及 WebGL');
+}
 await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000 });
 await page.evaluate(() => document.fonts.ready);
 const duration = await page.evaluate(() => window.__duration);
+const sourceFps = await page.evaluate(() => Number.isFinite(window.__fps) && window.__fps > 0 ? window.__fps : null);
+const fps = +opt('fps', sourceFps ?? 30);
+if (sourceFps && fps !== sourceFps) console.warn('指定幀率與原幀表不同，將按秒重採樣。');
 
 // ── 重疊檢查：在頁面裡量每個看得見的文字框、物件框、線條，回報不該疊在一起的組合 ──
 function findOverlaps(edgeCheck) {
@@ -164,17 +175,7 @@ async function check(t, edge) {
   if (r.length) { issues += r.length; console.log(`✗ ${t.toFixed(2)}s`); r.forEach(x => console.log('   ' + x)); }
 }
 
-if (at) {                                             // 只截指定時間點
-  if (out !== '-') fs.mkdirSync(out, { recursive: true });
-  for (const t of at.split(',').map(Number)) {
-    await page.evaluate(t => { window.__seek(t); }, t);
-    if (out !== '-') await page.screenshot({ path: path.join(out, `t${t.toFixed(1).padStart(6, '0')}.png`) });
-    if (overlap) await check(t, true);
-  }
-  console.log(`已處理 ${at.split(',').length} 個時間點${out !== '-' ? ' → ' + out : ''}${overlap ? `；重疊問題 ${issues} 個` : ''}`);
-  await browser.close(); process.exit(overlap && issues ? 1 : 0);
-}
-if (scan) {                                           // 整支片掃描重疊（不截圖）；只回報持續 ≥0.6 秒的（鏡頭移動中一閃而過的不算）
+if (scan && !at) {                                           // 整支片掃描重疊（不截圖）；只回報持續 ≥0.6 秒的（鏡頭移動中一閃而過的不算）
   const step = +scan, need = Math.max(2, Math.ceil(0.6 / step)), runs = new Map(), found = [];
   for (let t = 0; t <= duration + 1e-6; t += step) {
     await page.evaluate(t => { window.__seek(t); }, t);
@@ -189,29 +190,73 @@ if (scan) {                                           // 整支片掃描重疊�
   await browser.close(); process.exit(issues ? 1 : 0);
 }
 
-const t0 = +opt('from', 0), t1 = Math.min(+opt('to', duration), duration);
-const frames = Math.round((t1 - t0) * fps);
-fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
-const audio = opt('audio');
-const ff = spawn('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
-  ...(audio ? ['-ss', String(t0), '-i', audio, '-c:a', 'aac', '-b:a', '192k', '-shortest'] : []),
-  '-c:v', 'libx264', '-preset', 'medium', '-crf', opt('crf', '18'), '-pix_fmt', 'yuv420p', '-r', String(fps), '-movflags', '+faststart', out],
-  { stdio: ['pipe', 'inherit', 'inherit'] });
-const started = Date.now();
-// 單格逾時：頁面卡住時直接報錯退出，而不是無聲地掛好幾小時
-const FRAME_TIMEOUT = +opt('frame-timeout', 30) * 1000;
-const guard = (p, what, t) => Promise.race([p, new Promise((_, rej) => setTimeout(() =>
-  rej(new Error(`第 ${t.toFixed(3)} 秒的${what}超過 ${FRAME_TIMEOUT / 1000} 秒沒有回應（檢查 __seek 是否有無窮迴圈或回傳大型物件）`)), FRAME_TIMEOUT))]);
-for (let f = 0; f < frames; f++) {
-  const t = t0 + f / fps;
-  // 用大括號丟掉 __seek 的回傳值：若頁面寫成 t => tl.seek(t)，會回傳整個 GSAP timeline，
-  // Playwright 序列化這個循環參照的大物件會卡死（曾整夜 0 格輸出）
-  await guard(page.evaluate(t => { window.__seek(t); }, t), 'seek', t);
-  const buf = await guard(page.screenshot({ type: 'jpeg', quality: 92 }), '截圖', t);
-  if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
-  if (f % (fps * 5) === 0) process.stdout.write(`\r${(f / fps).toFixed(0)}／${(t1 - t0).toFixed(0)} 秒`);
+const FRAME_TIMEOUT = +opt('frame-timeout', useBlender ? 180 : 30) * 1000;
+async function guard(p, what, t) {
+  let timer;
+  try {
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('第 '+t+' 秒'+what+'逾時，請檢查場景或調整 --frame-timeout')), FRAME_TIMEOUT);
+    });
+    return await Promise.race([p, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
-ff.stdin.end();
-await new Promise((res, rej) => ff.on('close', c => (c === 0 ? res() : rej(new Error('ffmpeg 失敗：' + c)))));
-await browser.close();
-console.log(`\n完成 ${frames} 格（${((Date.now() - started) / 1000).toFixed(0)} 秒）→ ${out}`);
+let pass;
+async function draw(t) {
+  await guard(page.evaluate(t => { window.__seek(t); }, t), 'seek', t);
+  if (pass) await guard(pass.draw(), 'Blender 算圖', t);
+}
+
+async function stills() {                                             // 只截指定時間點
+  if (out !== '-') fs.mkdirSync(out, { recursive: true });
+  const times = at.split(',').map(Number);
+  const digits = new Set(times.map(t => t.toFixed(1))).size < times.length ? 6 : 1;
+  for (const t of times) {
+    await draw(t);
+    if (out !== '-') await page.screenshot({ path: path.join(out, `t${t.toFixed(digits).padStart(5+digits, '0')}.png`) });
+    if (overlap) await check(t, true);
+  }
+  console.log(`已處理 ${at.split(',').length} 個時間點${out !== '-' ? ' → ' + out : ''}${overlap ? `；重疊問題 ${issues} 個` : ''}`);
+  if (overlap && issues) process.exitCode = 1;
+}
+
+async function movie() {
+  const t0 = +opt('from', 0), t1 = Math.min(+opt('to', duration), duration);
+  const frames = Math.round((t1 - t0) * fps);
+  fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
+  const audio = opt('audio');
+  const started = Date.now();
+  if (!Number.isInteger(frames) || frames < 1) throw new Error('輸出範圍至少需要一格');
+  await draw(t0);
+  const ff = spawn('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', useBlender ? 'png' : 'mjpeg', '-i', '-',
+    ...(audio ? ['-ss', String(t0), '-i', audio, '-c:a', 'aac', '-b:a', '192k', '-shortest'] : []),
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', opt('crf', '18'), '-pix_fmt', 'yuv420p', '-r', String(fps), '-movflags', '+faststart', out],
+    { stdio: ['pipe', 'inherit', 'inherit'] });
+  try {
+    for (let f = 0; f < frames; f++) {
+      const t = t0 + f / fps;
+      if (f) await draw(t);
+      const buf = await guard(page.screenshot(useBlender ? {type:'png'} : {type:'jpeg',quality:92}), '截圖', t);
+      if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
+      if (f % (useBlender ? fps : fps * 5) === 0) process.stdout.write(`\r${(f / fps).toFixed(0)}／${(t1 - t0).toFixed(0)} 秒`);
+    }
+    ff.stdin.end();
+    await new Promise((res, rej) => ff.on('close', c => (c === 0 ? res() : rej(new Error('ffmpeg 失敗：' + c)))));
+  } finally {
+    if (ff.exitCode === null) ff.kill();
+  }
+  console.log(`\n完成 ${frames} 格（${((Date.now() - started) / 1000).toFixed(0)} 秒）→ ${out}`);
+}
+
+try {
+  if (useBlender) {
+    const {blenderPass} = await import('./blender_pass.mjs');
+    pass = await blenderPass(page, +opt('samples', 32));
+  }
+  if (at) await stills();
+  else await movie();
+} finally {
+  pass?.close();
+  await browser.close();
+}

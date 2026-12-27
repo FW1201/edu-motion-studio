@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-Hant">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五科 3D 實驗室</title>
+<style>
+/*TOKENS*/
+body {margin:0;color:var(--ink);background:var(--bg);font-family:var(--font-body);height:100dvh;display:flex;flex-direction:column}
+nav {padding:.6em 3%;display:flex;gap:.5em;border-bottom:1px solid var(--grid-major)}
+button {color:inherit;background:var(--surface);border:1px solid var(--grid-major);font:inherit;flex:1;cursor:pointer;padding:.55em 0;border-radius:.4em}
+button[aria-current=true] {color:var(--bg);background:var(--accent);font-weight:700}
+iframe {flex:1;width:100%;border:0}
+@media(max-width:780px){span{display:none}}
+</style>
+<nav aria-label="選科"></nav><iframe title="互動實驗"></iframe>
+<script>
+const pages=/*PAGES*/;
+const nav=document.querySelector('nav'), frame=document.querySelector('iframe');
+for (const page of pages) {
+  const btn=document.createElement('button'), tag=document.createElement('span');
+  tag.textContent=' · '+page.tag;
+  btn.append(page.subject,tag);
+  btn.onclick=()=>{
+    for (const item of nav.children) item.setAttribute('aria-current',String(item===btn));
+    frame.srcdoc=page.html;
+  };
+  nav.append(btn);
+}
+nav.firstChild.click();
+</script></html>
