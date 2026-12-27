@@ -5,6 +5,11 @@
 | 腳本 | 做什麼 | 產線步驟 | 需要 |
 |---|---|---|---|
 | `doctor.py` | 環境檢查，缺什麼印出安裝指令 | ① | Python |
+| `science_3d.py` | 生成自然科單檔講義、逐字對時與幀表 | ②⑤ | Python、WebGL 瀏覽器 |
+| `science_check.mjs` | 核對切點、投影、互動、離線與重播 | ⑤⑦ | Node 22+、Playwright Chromium |
+| `blender_pass.mjs`、`blender_pass.py` | 由 `render_seek.mjs --blender` 啟動，合成 Cycles 光影與 WebGL 標示 | ⑦ | 原有渲染工具及 Blender 4.0+ |
+| `math_lesson.py` | 產生參數化數學講義、練習與精確答案 | ②⑤ | Python、SymPy |
+| `math_check.mjs` | 檢查數學講義、互動、作答與重播 | ⑤⑦ | Node 22+、Playwright Chromium |
 | `setup_keys.py` | API 金鑰設定精靈：開網頁、終端機貼上、立刻驗證、存好；`--check` 檢查 | ①③ | Python |
 | `keys.py` | 金鑰讀取與唯讀驗證（其他腳本共用） | — | — |
 | `slideshow_risk.py` | 反投影片評分：6 維度，平均 < 3.0 且任一維度 < 4.5 才通過 | ②-1 | Python |

@@ -2,6 +2,8 @@
 
 **什麼時候讀**：選了 `low-poly` 或 `cinematic-3d` 風格卡（`engine: "three"`），或內容需要「拆開來看、轉過去看」的立體模型：器官、地層、機械、建築、天體。
 
+自然科教學模型先讀 `science-3d.md`。預覽用 `--gl`。肺部、地形和分子可用 `render_seek.mjs --blender` 合成 Cycles 光影。正四角錐等數學講義使用正交投影和 SVG，參考 `math-animation.md`。
+
 ## 1. 原則：3D 也是時間的函數
 
 - 每一格只由 `t` 決定：`window.__seek = t => K.seek(t)`。**不用** `requestAnimationFrame`、`Math.random()`、`Date.now()`、物理引擎即時運算。

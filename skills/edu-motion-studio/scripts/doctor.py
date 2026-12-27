@@ -22,6 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # 每個工具在三種作業系統的安裝指令
 INSTALL = {
+    'blender': {'all': '從 https://www.blender.org/download/ 安裝 Blender 4.0+，加入 PATH 或設定 BLENDER_PATH'},
     'ffmpeg': {'mac': 'brew install ffmpeg', 'win': 'winget install Gyan.FFmpeg', 'linux': 'sudo apt install ffmpeg'},
     'node': {'mac': 'brew install node@22', 'win': 'winget install OpenJS.NodeJS.LTS', 'linux': '用 nvm 安裝：curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash && nvm install 22'},
     'playwright': {'all': f'cd "{HERE}" && npm i playwright && npx playwright install chromium'},
@@ -89,6 +90,12 @@ def checks():
     add('基本出片', f'Node.js {nv or "（未安裝）"}', m and int(m.group(1)) >= 22, True, how('node'), '需要 22 以上')
     add('基本出片', 'playwright（npm 套件）', node_module('playwright'), True, how('playwright'), '逐格渲染 render_seek.mjs')
     add('基本出片', 'Chromium（playwright 瀏覽器）', chromium(), True, 'npx playwright install chromium')
+    blender = os.environ.get('BLENDER_PATH') or 'blender'
+    version = run([blender, '--version']) if shutil.which(blender) else ''
+    match = re.search(r'Blender (\d+)\.(\d+)', version)
+    add('自然科 3D', match[0] if match else 'Blender', match and int(match[1]) >= 4, False,
+        how('blender'), '選用的 --blender 算圖，需 Cycles。一般 --gl 及互動講義可略過')
+    add('數學講義', 'sympy', has_py('sympy'), False, how('pip', 'sympy'), 'math_lesson.py 精確運算與驗算')
     add('配音與讀音', 'numpy', has_py('numpy'), False, how('pip', 'numpy'), 'bgm.py、pron_check.py')
     add('配音與讀音', 'pypinyin', has_py('pypinyin'), False, how('pip', 'pypinyin'), '讀音檢核')
     add('配音與讀音', 'sherpa-onnx', has_py('sherpa_onnx'), False, how('pip', 'sherpa-onnx'), '讀音檢核、逐字對時（第一次執行自動下載約 400 MB 模型）')

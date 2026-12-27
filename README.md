@@ -9,6 +9,8 @@
 
 支援 6 種教學動畫流派（動態圖解、動態文字、資料敘事、互動模擬、3D 空間、粒子生成），可輸出影片或互動教材；中文配音內建讀音檢核，連聲調唸錯（猜→踩）都抓得到，避免 AI 唸錯字。
 
+[自然科 3D 與 Blender 比較](#自然科-3d-實驗與動畫錨定) · [數學動畫與互動解題](#數學動畫與互動解題)
+
 **v3 新增**：
 - **分鏡體檢**：寫動畫程式之前，`slideshow_risk.py` 用 6 個維度（重複、裝飾性畫面、沒有理由的運動、鏡頭意圖、文字為主、電影感撐不起來）替 `storyboard.json` 打分，`variation_check.py` 抓出景別重複、全片靜態、沒有高點、空話描述、hero 沒貫穿等 11 種問題。分數不過不准進方向板——「很像 PPT」在分鏡階段就擋下。
 - **Taste profile 三旋鈕**：畫面變化、運動強度、資訊密度（1–10），依年級給預設值；每幕畫面字數上限跟著密度走。
@@ -55,6 +57,96 @@ v3 新範例（[`examples/`](examples/)）：
 ![v3 新風格卡](skills/edu-motion-studio/assets/styles/previews/pixel-8bit.jpg)
 
 它來自一支實際做完的影片《用程式碼拍動畫：Claude 做教學動畫的底層邏輯》（7 分 48 秒，Vox 解說風），完整腳本、分鏡與字幕放在 [`examples/`](examples/claude-opus-animation-explainer/)。
+
+## 自然科 3D 實驗與動畫錨定
+
+> 「讓學生從側面看山，再把鏡頭轉到正上方。等高距設 200 公尺，幫我標出哪裡最陡。」
+>
+> 「說到『橫膈』才讓它下降，第二次提到『呼氣』時讓肺回縮。輸出互動網頁和幀表。」
+
+![由合成山體求出等高線，標籤跟著三維目標移動](examples/science-3d/contours.png)
+
+| 科目 | 可直接生成的模型 | `--value` 參數 | 觀察問題 |
+|---|---|---|---|
+| 生物 | `lungs` 半透明肺部、分支氣道與橫膈 | 呼吸幅度 20–100%，間隔 5 | 吸氣時橫膈往哪裡移動？ |
+| 物理 | `magnet` 磁偶極場、磁力線與探針 | 終點距離 1–2.5 倍，間隔 0.1 | 距離加倍，理想偶極場強剩多少？ |
+| 化學 | `reaction` 氫和碘的鍵結重組 | 反應組數 1–3 | 重組前後氫、碘各有幾個原子？ |
+| 地科 | `quake` 震源、震央、P 波與 S 波 | 震源深度 5–20 公里 | 深度如何影響波的到時差？ |
+| 地理 | `contours` 立體山形、水平切面與等高線 | 等高距 100–300 公尺，間隔 50 | 等高距固定時，線密和坡陡有什麼關係？ |
+
+### 產生講義、驗收與輸出
+
+從 repo 根目錄執行。產生網頁只需要 Python，離線開啟用支援 WebGL 的瀏覽器。驗收與影片輸出需 Node.js 22+、Playwright Chromium 和 ffmpeg。
+
+```bash
+python skills/edu-motion-studio/scripts/science_3d.py --list
+python skills/edu-motion-studio/scripts/science_3d.py --gallery -o out/lab.html
+python skills/edu-motion-studio/scripts/science_3d.py contours --value 200 -o out/map.html --report out/map.json
+npm ci --prefix skills/edu-motion-studio/scripts
+npx --prefix skills/edu-motion-studio/scripts playwright install chromium
+node skills/edu-motion-studio/scripts/science_check.mjs --shots out/check out/map.html
+node skills/edu-motion-studio/scripts/render_seek.mjs out/map.html out/map.mp4 --gl
+```
+
+開啟 `out/lab.html` 切換五科。拖模型旋轉、拉滑桿改實驗值、點章節回到對應動作。左右鍵逐格移動。每個動作對應起始幀、世界座標、標籤與鏡頭角度。影片使用生成時的實驗值和視角。預設 16 秒、30 fps，用 `--sync examples/science-3d/preview.json` 可改成 10 秒、24 fps。
+
+### 何時用 Blender 提高畫質
+
+想看肺部輪廓、山脊陰影或原子表面的反光，可以說「幫我用 Blender 算一張吸氣末的畫面，和原版比較，保留右支氣管標籤」。以下是同一幀的實際截圖，左欄用 WebGL，右欄用 Blender Cycles 處理模型光影。兩欄共用原本的鏡頭、標記和幀表。
+
+![第 330 格的等高線、肺部和分子，左欄 WebGL，右欄 Blender Cycles](examples/science-3d/blender.png)
+
+`--blender` 支援 `contours`、`lungs`、`reaction` 單科頁面，可輸出 PNG 和 MP4。安裝[含 Cycles 的 Blender 4.0 以上版本](https://www.blender.org/download/)，將執行檔加入 PATH，或把環境變數 `BLENDER_PATH` 設成執行檔的完整路徑。互動講義、磁力線和地震波沿用 WebGL，不需安裝 Blender。
+
+```bash
+python skills/edu-motion-studio/scripts/science_3d.py lungs -o out/lungs.html
+node skills/edu-motion-studio/scripts/render_seek.mjs out/lungs.html out/preview --gl --at 11 --size 1280x720
+node skills/edu-motion-studio/scripts/render_seek.mjs out/lungs.html out/cycles --blender --at 11 --size 1280x720
+node skills/edu-motion-studio/scripts/render_seek.mjs out/lungs.html out/lungs.mp4 --blender --samples 32 --size 1280x720
+```
+
+先比較兩個資料夾中的同一幀，再決定是否跑最後一行。Cycles 逐格計算光線，CPU 上可能每格花數秒。可用 `--from 8 --to 9` 試算一秒估時。詳見[採樣、對位與驗收](skills/edu-motion-studio/references/science-3d.md#blender-離線算圖)。
+
+### 讓動作跟著旁白
+
+用[模擬逐字稿](examples/science-3d/)試跑。範例中的 `nth: 2` 指定第二次出現的「呼氣」，對應第 360 格（從第 0 格起算）。
+
+```bash
+python skills/edu-motion-studio/scripts/science_3d.py lungs --sync examples/science-3d/voice.json --timeline examples/science-3d/timeline.json --vo examples/science-3d/mock-vo -o out/lungs.html --report out/lungs.json
+```
+
+實際配音請換自己的字幕幕表和逐字稿，渲染時加 `--audio mix.wav`。詳見[自然科 3D 指南](skills/edu-motion-studio/references/science-3d.md)，另含心臟雙循環、電磁感應、晶格溶解、板塊隱沒、地形剖面等 **15 種需客製的分鏡**。五個模型的教學假設列在講義及指南內。
+
+## 數學動畫與互動解題
+
+> 「用正四角錐解釋二面角，底邊 6、高 4。保留輔助線，讓學生轉到截面觀察，最後驗算角度。」
+>
+> 「用橢圓上移動的點，讓學生先猜兩條焦半徑的和會不會變。我要能離線使用和修改長半軸。」
+
+![正四角錐的截面與二面角](examples/math-lesson/pyramid.png)
+
+| 題型 | 可調參數 | 學習目標 |
+|---|---|---|
+| `ellipse` | 長半軸 a | 用兩條焦半徑驗證距離和不變 |
+| `pyramid` | 錐高 h | 以正交投影與截面建立二面角 |
+| `derivative` | 切點橫座標 a | 從差商極限求拋物線切線斜率 |
+| `quadratic` | 水平線高度 k | 用交點判斷實數解個數 |
+| `sequence` | 項數 n | 把兩份逆序排列的等差數列疊合求和 |
+
+講義採用預測、建構、推導、驗算四步。可拖曳時間軸、修改參數、作答或還原。每個可選值都經 SymPy 驗算，教師報告另存精確答案。HTML 可單檔離線播放，不需要安裝 Blender。預設匯出 24 秒、30 fps 的影片。
+
+```bash
+python -m pip install sympy
+python skills/edu-motion-studio/scripts/math_lesson.py --list
+python skills/edu-motion-studio/scripts/math_lesson.py examples/math-lesson/pyramid.json -o out/pyramid.html --report out/answers.json
+python skills/edu-motion-studio/scripts/math_lesson.py ellipse --seed 42 --style chalkboard -o out/ellipse.html
+node skills/edu-motion-studio/scripts/math_check.mjs out/pyramid.html out/ellipse.html
+node skills/edu-motion-studio/scripts/render_seek.mjs out/pyramid.html out/pyramid.mp4
+```
+
+驗收和 MP4 使用上方相同的 Node.js、Playwright 與 ffmpeg。可選 `math-dark`、`blueprint`、`whiteboard`、`chalkboard` 四套風格。複製[範例題](examples/math-lesson/)並修改 JSON 即可指定數值。重用同一 `--seed` 可重現練習。完整參數範圍與單位見[數學動畫指南](skills/edu-motion-studio/references/math-animation.md)。
+
+設計參考 [EduLab](https://github.com/wy51ai/edulab)、[AI 3D Animator](https://github.com/matinsizen/ai-3d-animator-skill) 與 [Inkworks](https://github.com/Moh4696/inkworks-skill)。使用者無需另外安裝這三個技能，參考版本與用途見 [NOTICE](NOTICE.md)。
 
 ## 核心觀念
 
@@ -157,6 +249,8 @@ cp -r edu-motion-studio/skills/edu-motion-studio ~/.claude/skills/
 | Node.js 22+ | 逐格渲染、截圖 | `brew install node@22` | `winget install OpenJS.NodeJS.LTS` | 用 [nvm](https://github.com/nvm-sh/nvm) 安裝 22 |
 | Python 3.9+ | 風格工具、字幕、讀音檢核 | `brew install python` | `winget install Python.Python.3.12` | `sudo apt install python3 python3-pip` |
 | Playwright＋Chromium | 在背景開瀏覽器逐格截圖 | 在 skill 的 `scripts/` 資料夾執行：`npm i playwright && npx playwright install chromium` | 同左 | 同左 |
+| Blender 4.0+（選用） | 自然科實體模型離線算圖 | [官網下載](https://www.blender.org/download/)，設定 `BLENDER_PATH` | 同左 | 同左 |
+| SymPy（數學講義） | 精確值、向量與極限 | `python3 -m pip install sympy` | `python -m pip install sympy` | 同 Mac |
 | 讀音檢核套件 | 抓配音唸錯的字與聲調、逐字對時 | `python3 -m pip install sherpa-onnx pypinyin numpy` | 同左（`python` 取代 `python3`） | 同左 |
 
 > Mac 的 `brew` 是 [Homebrew](https://brew.sh)，沒有的話先照網站指示裝一次。
@@ -171,7 +265,7 @@ cp -r edu-motion-studio/skills/edu-motion-studio ~/.claude/skills/
 ## 開發與測試
 
 ```bash
-python3 -m pip install pytest numpy
+python3 -m pip install pytest numpy sympy
 ```
 
 ```bash

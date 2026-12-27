@@ -21,6 +21,16 @@ v2 以前（commit `b6c1241` 之前）的版本以 MIT 發布，已取得那些�
 | `skills/edu-motion-studio/references/taste-profile.md` | `skills/meta/taste-direction.md` |
 | `skills/edu-motion-studio/references/reference-analysis.md` | `skills/meta/video-reference-analyst.md` |
 
+## 數學與動畫設計參考
+
+本專案獨立實作講義、渲染與驗算。下列專案提供設計觀念，未引入其程式、範例媒體或字型。立體題使用既有的 Three.js，生成網頁保留 MIT 聲明。
+
+| 參考專案與閱讀版本 | 授權 | 設計觀念 |
+|---|---|---|
+| [EduLab](https://github.com/wy51ai/edulab/tree/7951cb04bb8a5ea8586ccc640c8b569dc68135e5) © 2026 WY (@akokoi1) | Apache-2.0 | 精確計算、解析與立體幾何、預測練習、分步板書 |
+| [AI 3D Animator](https://github.com/matinsizen/ai-3d-animator-skill/tree/9f3a91fe651c4a61d78084cfc260f48a118913bf) © 2026 matinsizen | MIT | 幀表、鏡頭設計、重播驗證 |
+| [Inkworks](https://github.com/Moh4696/inkworks-skill/tree/8769b7d4191088a94448294d7bd28ae84d34906c) © 2026 exploraX | MIT | 工程圖虛實線、標註分欄、單一參數與可拖曳時間軸 |
+
 ## 其他第三方
 
 | 項目 | 授權 | 位置 |

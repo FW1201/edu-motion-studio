@@ -4,6 +4,8 @@
 
 | 引擎 | 寫法 | 適合 | 需求 |
 |---|---|---|---|
+| 自然科 3D | Three.js 正交投影和即時參數 | 五科模型與逐字對時，見 `science-3d.md` | WebGL，肺部、地形與分子可選 `--blender` |
+| 數學講義 | SymPy 求解驗算，SVG 搭配正交投影 | 幾何、函數、數列，見 `math-animation.md` | Python、SymPy |
 | **HyperFrames** | HTML＋CSS＋GSAP，`data-start/duration` 宣告片段，子合成拆幕 | 解說影片、需要真實截圖與字幕、要 CLI 檢查與渲染 | Node 22+、ffmpeg；`npx hyperframes init` |
 | **Remotion** | React 元件，`useCurrentFrame()`；範本 `templates/remotion/`＋`scripts/style_to_remotion.py`（風格卡 → theme） | 已熟 React、多幕元件化、資料驅動 | Node、ffmpeg |
 | **Manim** | Python，數學物件動畫 | 公式推導、幾何、圖形 | Python、LaTeX（選用） |
