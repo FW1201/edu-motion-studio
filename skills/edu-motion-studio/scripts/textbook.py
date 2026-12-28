@@ -7,6 +7,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import ocr_review
+
 TOPICS = {
     "ellipse": "橢圓|椭圆|焦半徑|ellipse",
     "sequence": "等差數列|等差数列|arithmetic sequence",
@@ -81,6 +83,7 @@ def extract(page, lang):
     text = "\n".join(x[0] for x in lines)
     images = [list(i["bbox"]) for i in page.get_image_info()]
     source = "text"
+    review = None
     if (
         not text
         or (
@@ -94,18 +97,7 @@ def extract(page, lang):
     ):
         source = "review"
         if lang:
-            result = subprocess.run(
-                ["tesseract", "stdin", "stdout", "-l", lang],
-                input=raster(page, 2600),
-                check=False,
-                capture_output=True,
-                timeout=90,
-            )
-            if result.returncode:
-                raise ValueError(
-                    "本機 OCR 失敗，核對語言包。" + result.stderr.decode(errors="replace")[:300]
-                )
-            recognized = result.stdout.decode().strip()
+            recognized, review = ocr_review.recognize(raster(page, 2600), lang)
             if recognized:
                 text, source = recognized, "ocr"
                 lines = [(t.strip(), 0, None) for t in text.splitlines() if t.strip()]
@@ -119,6 +111,7 @@ def extract(page, lang):
         "number": page.number + 1,
         "label": page.get_label(),
         "source": source,
+        "ocr_review": review,
         "page_box": list(page.rect),
         "rotation": page.rotation,
         "heading": max(lines, key=lambda x: x[1])[0][:120] if lines else "",
@@ -158,6 +151,8 @@ def lesson_brief(row, pages):
         reason = []
         if p["source"] != "text":
             reason.append("核對原頁")
+        if p.get("ocr_review"):
+            reason.append(ocr_review.warning(p["ocr_review"]))
         if "formula" in evidence:
             reason.append("逐符號回代")
         if "figure" in evidence or p["images"]:
@@ -252,6 +247,10 @@ def make(args):
                     facts.append(f"\n## PDF {n}")
                     if info["source"] != "text":
                         facts.append("- [ ] 回看頁圖核對全文，OCR 及無文字頁不視為已驗證")
+                    if review := info["ocr_review"]:
+                        filename = f"p{n:04}.alternate.txt"
+                        (folder / filename).write_text(review["alternate"], encoding="utf-8")
+                        facts.append(f"- [ ] {ocr_review.warning(review)} 比對 {filename} 與 text.md。")
                     for item in info["items"]:
                         facts.append(f"- [ ] {'/'.join(item['roles'])} · {item['text']}")
                     if args.images == "all" or (

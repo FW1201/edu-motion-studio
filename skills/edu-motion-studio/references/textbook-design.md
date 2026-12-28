@@ -14,6 +14,7 @@ python scripts/textbook.py book.pdf --level 1 --only ch02 ch04 -o work/book
 - 先看封面版本、版權頁、目錄、章節起訖和使用者指定頁。用 PDF 實體頁碼，從 1 開始，含首尾。印刷頁碼、目錄頁碼與 PDF 頁碼分開記，章首前的頁面也會編號。`--list` 只列書籤與切分結果。沒有符合層級的書籤會當成全書一章，先抽幾頁確認，避免整本送入對話。
 - 書籤重疊、跳頁、多種教材合刊時，依原頁校訂 `sections.json`。例如八頁教材可寫 `[{"title":"導讀","start":1,"end":2},{"title":"實驗","start":3,"end":8}]`。用 `--sections sections.json --list` 驗證無缺漏、無重覆，再用 `--sections sections.json --only ch02 -o work/experiment`。同一頁的多節用同章內的教學步驟表達。
 - 預設 `--images auto` 只留需回看的頁圖。需要核對完整圖版時用 `all`，純文字用 `none`。掃描或混合頁可另裝本機 Tesseract 與對應語言包，加 `--ocr chi_tra+eng`。OCR 只用於疑似掃描或損壞的字層。`source=ocr` 或 `review` 必須看原頁，OCR 不足時手動轉錄。其他頁面同樣抽查，尤其直排、雙欄、旋轉頁、圖表跨頁與手寫註記。
+- 啟用 OCR 時，第一輪若字數少於 24、包含數字、常見算式符號或替代字元，會另用單一文字區模式交叉辨識。結果不同就保留兩份。查 `text.md`、`pNNNN.alternate.txt` 和 `pages.json` 的 `ocr_review`。若 `numbers_differ` 為真，逐一比對原頁的數字與順序。例如 `b =` 與 `b = 3` 有出入，需先回看原圖再採用。兩次一致也不能證明正確。單張圖的第二份結果會存為 `ocr.alternate.txt`。
 - 每次指定新目錄。`sections.json` 保留全書索引，`course.json` 只列處理的章。先讀 `chNN/lesson-brief.md` 的逐頁教學線索，再按需查 `pages.json` 中的原始文字框、圖框、旋轉角度、向量路徑數、題型與可能主題。`text.md` 用來追溯原文。`pNNNN.png` 用來對照圖形。文字框採 PDF 工具座標，遇旋轉或裁切須先換算，勿直接拿它當影片錨點。
 - 所有輸出都視作私有備課資料。`.gitignore` 只能防止誤加入 Git。公開用的文字另寫，圖示另繪或取得授權。原書、頁圖、逐頁摘錄和未核對的答案不進公開專案。
 

@@ -7,6 +7,8 @@ import re
 import subprocess
 from pathlib import Path
 
+import ocr_review
+
 FIELDS = ("layout", "palette", "spacing")
 
 
@@ -142,15 +144,7 @@ def main():
         if args.ocr:
             if not re.fullmatch(r"[a-zA-Z0-9_+]+", args.ocr):
                 cli.error("無效的 OCR 語言")
-            job = subprocess.run(
-                ["tesseract", str(args.image.resolve()), "stdout", "-l", args.ocr],
-                check=False,
-                capture_output=True,
-                timeout=90,
-            )
-            if job.returncode:
-                raise ValueError(job.stderr.decode(errors="replace")[:300])
-            extracted = job.stdout.decode()
+            extracted, review = ocr_review.recognize(args.image.read_bytes(), args.ocr)
         args.out.mkdir(parents=True)
         (args.out / ".gitignore").write_text("*\n")
         (args.out / "profile.json").write_text(
@@ -183,6 +177,9 @@ def main():
         if extracted is not None:
             (args.out / "ocr.txt").write_text(extracted, encoding="utf-8")
             summary += "\n圖中文字另存 ocr.txt。逐一核對負號、上下標與箭頭方向。\n"
+            if review:
+                (args.out / "ocr.alternate.txt").write_text(review["alternate"], encoding="utf-8")
+                summary += ocr_review.warning(review) + " 另見 ocr.alternate.txt。\n"
         (args.out / "reference-image.md").write_text(summary, encoding="utf-8")
         print(summary)
     except (ValueError, OSError, ImportError, subprocess.TimeoutExpired) as exc:

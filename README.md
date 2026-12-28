@@ -47,7 +47,7 @@ python skills/edu-motion-studio/scripts/image_reference.py reference.png -o work
 python skills/edu-motion-studio/scripts/science_3d.py contours --style cinematic-3d --reference work/pic/profile.json --borrow layout,spacing --practice -o out/terrain.html
 ```
 
-沒有目錄可用 `--pages 2-6` 或手訂 `--sections`。掃描頁可選裝本機 Tesseract 和對應語言包，加 `--ocr chi_tra+eng`。`--borrow` 可選 `layout`、`spacing`、`palette`，色調只影響底色與表面。用於分析的圖和整本教材都留在備課區。要直接展示原圖，另核對授權後指定素材。OCR、題型及視覺重量都是估計值，請對照原圖。
+沒有目錄可用 `--pages 2-6` 或手訂 `--sections`。掃描頁可選裝本機 Tesseract 和對應語言包，加 `--ocr chi_tra+eng`。遇數值或短行會再用另一種版面設定辨識，保留差異供核對。`--borrow` 可選 `layout`、`spacing`、`palette`，色調只影響底色與表面。用於分析的圖和整本教材都留在備課區。要直接展示原圖，另核對授權後指定素材。OCR、題型及視覺重量都是估計值，請對照原圖。
 
 ### Vox 動態拼貼
 

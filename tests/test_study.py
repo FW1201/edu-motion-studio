@@ -151,3 +151,21 @@ def test_classroom(tmp_path, run):
     assert r.returncode == 0, r.stderr
     r = run(Path(ROOT) / "tests/classroom.cjs", tmp_path, runner=["node"])
     assert r.returncode == 0, r.stderr + r.stdout
+
+
+def test_ocr_flags_dropped_digits(monkeypatch):
+    import ocr_review
+
+    scans = {"3": "橢圓，短半軸 b =   。", "6": "橢圓，短半軸 b = 3。"}
+
+    def mock_run(cmd, **kwargs):
+        assert kwargs["input"] == b"pixels"
+        return SimpleNamespace(returncode=0, stdout=scans[cmd[-1]].encode())
+
+    monkeypatch.setattr(ocr_review.subprocess, "run", mock_run)
+    raw, review = ocr_review.recognize(b"pixels", "chi_tra+eng")
+    assert raw == scans["3"] and review["alternate"] == scans["6"]
+    assert review["numbers_differ"] and review["alternate_numbers"] == ["3"]
+    assert ocr_review.numbers("x = −２.５ 及 8/9") == ["-2.5", "8/9"]
+    scans["3"] = scans["6"]
+    assert ocr_review.recognize(b"pixels", "chi_tra+eng")[1] is None
