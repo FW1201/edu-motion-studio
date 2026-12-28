@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8">
+<title>把圓周運動畫成正弦波</title>
+<style>
+body{margin:0;background:#0b1030}
+svg{width:100vw;height:100vh;display:block; font:26px "Noto Sans CJK TC",sans-serif}
+text{fill:#abb7e3}path,circle,line{fill:none;stroke-linecap:round}
+</style>
+<svg viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" stroke="#6679c1" opacity=".3"/></pattern>
+ <radialGradient id="light"><stop stop-color="#293072"/><stop offset="1" stop-color="#0b1030"/></radialGradient>
+ <linearGradient id="ink"><stop stop-color="#65ffed"/><stop offset=".62" stop-color="#7edfff"/><stop offset="1" stop-color="#c0a1ff"/></linearGradient>
+ <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<rect width="1200" height="600" fill="url(#light)"/>
+<rect width="1200" height="600" fill="url(#grid)"/>
+<text x="57" y="92" style="font-weight:800;font-size:55px;fill:#fffbf1">從圓周運動到正弦波</text>
+<text x="1133" y="90" text-anchor="end" style="font:italic 48px serif;fill:#ffcf80">y = sin θ</text>
+<g transform="translate(0 348)">
+ <path d="M39 0H376 M210 -191V197 M424 0H1159 M452 -191V197" stroke="#b0b5de" stroke-width="2"/>
+ <path d="M452 -154H1124 M452 154H1124" stroke="#747aae" stroke-dasharray="7 7"/>
+ <circle cx="210" r="154" stroke="#b6bfff" stroke-width="4"/>
+ <path id="arc" stroke="#ffbc61" stroke-width="5"/>
+ <path id="radius" stroke="#ffcf80" stroke-width="5"/>
+ <circle cx="210" r="6" style="fill:white"/>
+ <path id="guide" stroke="#ffcf80" stroke-dasharray="7 8" stroke-width="2.5"/>
+ <path id="height" stroke="#67f5e1" stroke-width="6"/>
+ <path id="curve" stroke="url(#ink)" opacity=".31" stroke-width="4"/>
+ <path id="trace" stroke="url(#ink)" stroke-width="7"/>
+ <use href="#trace" filter="url(#glow)" opacity=".64"/>
+ <g id="marks" text-anchor="middle"></g>
+ <g id="p"><circle r="19" style="fill:#ffb53f" filter="url(#glow)"/><circle r="10" style="fill:#ffcc68" stroke="white" stroke-width="3"/></g>
+ <g id="q"><circle r="20" style="fill:#5bffdc" filter="url(#glow)"/><circle r="10" style="fill:#6fffe3" stroke="white" stroke-width="3"/></g>
+</g></svg>
+<script>
+const tau=2*Math.PI, el=id=>document.getElementById(id);
+function curve(t,r,round){
+ return Array.from({length:241},(_,i)=>{
+  const a=t*i/240;
+  return (i?'L':'M')+(round?210+r*Math.cos(a):452+672*a/tau)+' '+(-r*Math.sin(a));
+ }).join('');
+}
+el('curve').setAttribute('d',curve(tau,154,false));
+['0','π/2','π','3π/2','2π'].forEach((s,i)=>{
+ const x=452+i*168;
+ el('marks').innerHTML+='<path stroke="#afb6e5" d="M'+x+' -8v16"/><text x="'+x+'" y="40">'+s+'</text>';
+});
+window.__seek=t=>{
+ const a=tau*(t/6%1), x=210+154*Math.cos(a), y=-154*Math.sin(a), u=452+672*a/tau;
+ const set=(id,d)=>el(id).setAttribute('d',d);
+ set('arc',curve(a,43,true));
+ set('radius','M210 0L'+x+' '+y);
+ set('height','M'+x+' 0V'+y+'M'+u+' 0V'+y);
+ set('guide','M'+x+' '+y+'H'+u);
+ set('trace',curve(a,154,false));
+ for(const [id,pos] of [['p',x],['q',u]])el(id).setAttribute('transform','translate('+pos+' '+y+')');
+};
+window.__duration=6;window.__seek(2);window.__ready=true;
+</script></html>

@@ -4,7 +4,9 @@
 
 Edu Motion Studio 是給老師與教材設計者使用的 AI 技能。把題目、課本頁面或一段講解交給 Claude Code 或 Codex，它會規劃分鏡、設計畫面，用程式製作 **MP4 教學影片** 或 **HTML 互動教材**。你可以全程用中文描述需求，不必自己寫程式。
 
-[第一次使用](#第一次使用) · [直接套用提問範例](#提問範例) · [看實際畫面](#四種實際畫面) · [進階製作手冊](docs/production.md)
+[第一次使用](#第一次使用) · [直接套用提問範例](#提問範例) · [看動畫示範](#動畫與手稿) · [進階製作手冊](docs/production.md)
+
+[![讀懂等高線。Blender 立體地形上，金色等高線沿著山脊和山谷延伸，等高距為 100 公尺。](examples/gallery/cover.webp)](examples/gallery/)
 
 ## 什麼時候值得做動畫？
 
@@ -67,17 +69,33 @@ Edu Motion Studio 是給老師與教材設計者使用的 AI 技能。把題目�
 | 第一幕樣片 | 關掉聲音，還能看出哪個量在變嗎？標記有跟著物件嗎？ |
 | 影片或互動講義 | 用實際上課的設備看一次。字幕讀得完嗎？學生能自己操作、重試並解釋結果嗎？ |
 
-## 四種實際畫面
+## 動畫與手稿
 
-| 手寫解說 • 光合作用 | 3D 建模 • 等高線 |
-|---|---|
-| [![手寫解說](examples/showcase/sketch.png)](examples/showcase/sketch.png) | [![Blender 地形](examples/showcase/terrain.png)](examples/showcase/terrain.png) |
-| **皮影戲 • 鷸蚌相爭** | **數學藍圖 • 橢圓的兩條焦半徑** |
-| [![皮影戲](examples/showcase/puppet.png)](examples/showcase/puppet.png) | [![數學概念藍圖](examples/showcase/ellipse.png)](examples/showcase/ellipse.png) |
+### 地理｜放大證據，讓學生自己判讀
 
-[查看四張原圖與重製方式](examples/showcase/)。手寫與皮影用程式繪製。3D 山體用 Blender Cycles 算圖，等高線由同一座山的網格計算。數學藍圖用兩色標出焦半徑，動點移動時下方量尺同步變化。
+[![Vox 動態拼貼。先看完整地形圖，再放大西坡，用紅筆圈出等高線密集的地方。](examples/gallery/vox.webp)](examples/vox/)
 
-[瀏覽 25 種風格](skills/edu-motion-studio/references/style-library.md) · [Vox 動態拼貼](examples/vox/) · [兩章互動課與題庫](examples/classroom/) · [更多作品](examples/)
+第一次播放先找出較陡的坡面。第二次看紅圈內的線距，說說判斷的依據。[看 Vox 拼貼分鏡](examples/vox/)
+
+### 數學｜把圓上的高度畫成一條波
+
+[![單位圓上的黃點逆時針移動，右邊同高度的綠點同步描出正弦曲線。](examples/gallery/wave.webp)](examples/gallery/wave.html)
+
+看著左邊的黃點，猜猜右邊的綠點什麼時候會回到橫軸。[看正弦波原始碼](examples/gallery/wave.html)
+
+### 自然觀察｜在花盤裡找數學
+
+[![植物觀察手稿。向日葵花盤上的種子依黃金角排列，左側用兩條半徑標出約 137.5 度。](examples/gallery/seeds.webp)](examples/gallery/seeds.webp)
+
+這張手稿用一條簡單的規則排出 840 顆種子。每放一顆就轉約 137.5°，再往外移一點。你能找到兩個方向的螺旋嗎？[看花盤的繪製方式](examples/gallery/seeds.html)
+
+### 國文｜用紙偶演出「相爭」
+
+[![鷸蚌相爭皮影戲。鷸鳥拍動翅膀，嘴尖仍被兩片蚌殼夾住，遠處可見漁船。](examples/gallery/puppet.webp)](examples/showcase/puppet.html)
+
+看鷸鳥掙扎時，哪個部位始終留在原地？再請學生找出故事裡的第三個角色。[看紙偶關節設計](skills/edu-motion-studio/references/puppet-style.md)
+
+[重製本頁配圖](examples/gallery/) · [手寫板書與數學藍圖](examples/showcase/) · [瀏覽 25 種風格](skills/edu-motion-studio/references/style-library.md) · [兩章互動課與題庫](examples/classroom/) · [更多作品](examples/)
 
 ## 安裝技能
 

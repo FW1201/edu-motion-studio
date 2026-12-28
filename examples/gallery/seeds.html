@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8">
+<title>向日葵的黃金角</title>
+<style>
+body{margin:0;background:#fff9e8;color:#283e34}
+svg{width:100vw;height:100vh;display:block;font-family:"Noto Serif CJK TC",serif;fill:currentColor}
+</style>
+<svg viewBox="0 0 1400 700" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <pattern id="dots" width="30" height="30" patternUnits="userSpaceOnUse">
+  <circle cx="5" cy="5" r="1.3" fill="#9f9981"/>
+ </pattern>
+ <filter id="pencil" x="-10%" y="-10%" width="120%" height="120%">
+  <feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="3" seed="5" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="4"/>
+ </filter>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".59" numOctaves="3" seed="14"/></filter>
+ <path id="petal" d="M-8 -126 Q-42 -197 -21 -244 Q-12 -259 -4 -298 Q8 -283 15 -263 Q48 -216 10 -135Z"/>
+</defs>
+<rect width="100%" height="100%" fill="url(#dots)" opacity=".45"/>
+<path d="M50 0v700" stroke="#d9846c" opacity=".7" stroke-width="2"/>
+<g transform="translate(989 338)" filter="url(#pencil)">
+ <path d="M-25 0Q-99 183 -22 391h34Q-54 179 25 19" fill="#75924a" stroke="#3c502a" stroke-width="4"/>
+ <g id="leaves"></g><g id="petals"></g>
+ <circle r="173" fill="#573819" stroke="#352911" stroke-width="6"/>
+ <g id="seeds"></g>
+</g>
+<g transform="translate(105 102) rotate(-2)">
+ <text font-size="32" letter-spacing="8" font-weight="700" fill="#a13e1a">植物觀察筆記</text>
+ <path d="M-8 98 Q207 103 510 84l-8 48 -506 8" fill="#ffd256" opacity=".72" filter="url(#pencil)"/>
+ <text y="119" font-size="94" font-weight="900">向日葵裡的</text>
+ <text y="242" font-size="114" font-weight="900">黃金角</text>
+ <path d="M3 265Q197 253 350 264M198 270Q292 262 324 270" fill="none" stroke="#bd481e" stroke-width="5"/>
+</g>
+<g transform="translate(225 524) rotate(-7)" stroke="#25493c" stroke-width="4" fill="none" filter="url(#pencil)">
+ <circle r="104" stroke-width="2.5" stroke-dasharray="8 6"/>
+ <path d="M0 0L-76.7 -70.3 A104 104 0 0 1 104 0Z" fill="#f9c750" fill-opacity=".6"/>
+ <path d="M62 0A62 62 0 0 0 -45.7 -41.9l15 1m-15 -1l4 -13" stroke="#b33910"/>
+ <circle r="7" fill="#25493c"/>
+ <circle cx="104" r="11" fill="#d45419"/><circle cx="-76.7" cy="-70.3" r="11" fill="#d45419"/>
+</g>
+<text transform="translate(376 516) rotate(-5)" style="font:bold italic 86px Georgia,serif;fill:#ad3b16">137.5°</text>
+<text x="368" y="578" font-size="32" font-weight="700">相鄰兩次的轉角（約）</text>
+<rect width="100%" height="100%" filter="url(#grain)" opacity=".28" style="mix-blend-mode:multiply"/>
+</svg>
+<script>
+let state=33;
+const rnd=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296);
+const leaf=document.querySelector('#leaves');
+for(const [x,y,a,k] of [[-42,295,116,1.18],[-38,300,-103,.82],[132,154,64,.92]]){
+ let veins='';
+ for(let i=1;i<17;i++){
+   const d=i*13,w=62*Math.sin(i*Math.PI/17);
+   veins+='<path d="M0 -'+d+'q'+w*.65+' -9 '+w+' -43 M0 -'+d+'q-'+w*.65+' -9 -'+w+' -43"/>';
+ }
+ leaf.innerHTML+='<g transform="translate('+x+' '+y+') rotate('+a+') scale('+k+')" stroke="#364929" stroke-width="3"><path fill="#819c4c" d="M0 0 Q-135 -77 0 -263 Q135 -77 0 0Z"/><path d="M0 0V-263"/><g fill="none" stroke-width="1.5">'+veins+'</g></g>';
+}
+let petals='',seeds='';
+for(let i=0;i<52;i++){
+ const a=i*360/26+(i>=26?7:0)+rnd()*4;
+ const fill=['#ffbd19','#f29a16','#ffdc39','#ffcc24'][i%4];
+ petals+='<g transform="rotate('+a+') scale('+(1.17+rnd()*.3)+' '+(.86+.23*rnd())+')"><use href="#petal" fill="'+fill+'" stroke="#854716" stroke-width="2.2"/>';
+ for(let j=-3;j<=3;j++){
+  petals+='<path d="M0 -135 Q'+(j*12)+' -211 '+j*3+' -'+(244+rnd()*40)+'" stroke="#b95a12" stroke-width="1.6" opacity=".66" fill="none"/>';
+ }
+ petals+='</g>';
+}
+const angle=180*(3-Math.sqrt(5));
+for(let i=0;i<840;i++){
+ const r=5.68*Math.sqrt(i),light=19+24*rnd()+17*(r/170)**6;
+ seeds+='<ellipse rx="4.7" ry="4" transform="rotate('+(-angle*i)+') translate('+r+' 0) rotate(27)" stroke="#392712" fill="hsl(37 70% '+light+'%)"/>';
+}
+document.querySelector('#petals').innerHTML=petals;
+document.querySelector('#seeds').innerHTML=seeds;
+window.__ready=true;window.__seek=()=>{};window.__duration=1;
+</script></html>
