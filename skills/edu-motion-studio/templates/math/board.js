@@ -1,6 +1,11 @@
 const $=selector=>document.querySelector(selector);
 const svg=$('svg'), param=$('#param'), scrub=$('#scrub'), play=$('#play');
 const {topic,rows,initial,fixed:c,fps,duration}=lesson;
+document.body.dataset.style=lesson.style;
+$('#folio b').textContent={ellipse:'解析幾何',pyramid:'空間幾何',sequence:'數列與級數',
+  quadratic:'二次函數',derivative:'微積分'}[topic];
+const split={ellipse:3,pyramid:5,derivative:3,quadratic:3,sequence:5}[topic];
+$('.film-title').textContent=lesson.title.slice(0,split)+'\n'+lesson.title.slice(split);
 const last=fps*duration-1;
 const ink='var(--ink)', dim='var(--ink-2)', grid='var(--grid-major)';
 const blue='var(--primary)', gold='var(--accent)', green='var(--accent-2)';
@@ -24,8 +29,15 @@ function text([x,y],content,fill=ink){
 function samples(count,fn){return Array.from({length:count+1},(_,i)=>fn(i/count));}
 function axes(x0,y0,sx,sy){
   const at=(x,y)=>[x0+x*sx,y0-y*sy];
-  for(let x=x0%sx;x<780;x+=sx)path([[x,23],[x,437]],grid,1);
-  for(let y=y0%sy;y<437;y+=sy)path([[22,y],[778,y]],grid,1);
+  if(lesson.style==='blueprint'){
+    for(let x=x0%sx;x<780;x+=sx)path([[x,y0-5],[x,y0+5]],dim,1.5);
+    for(let y=y0%sy;y<437;y+=sy)path([[x0-5,y],[x0+5,y]],dim,1.5);
+    path([[764,y0-6],[777,y0],[764,y0+6]],dim,2);
+    path([[x0-6,36],[x0,23],[x0+6,36]],dim,2);
+  } else {
+    for(let x=x0%sx;x<780;x+=sx)path([[x,23],[x,437]],grid,1);
+    for(let y=y0%sy;y<437;y+=sy)path([[22,y],[778,y]],grid,1);
+  }
   path([[22,y0],[778,y0]],dim,2);path([[x0,437],[x0,23]],dim,2);
   text([776,y0-12],'x',dim);text([x0+16,31],'y',dim);
   return at;
@@ -37,12 +49,26 @@ function ellipse(n,t){
   path(samples(180,x=>point(2*Math.PI*x*ease(.22+t*1.08))),blue,4);
   if(t<1)return;
   const A=at(-f,0),B=at(f,0);
-  for(const [p,tag] of [[A,'F₁'],[B,'F₂']]){dot(p,gold);text([p[0],268],tag,gold);}
+  for(const [p,tag,color] of [[A,'F₁',green],[B,'F₂',gold]]){
+    el('circle',{cx:p[0],cy:p[1],r:14,stroke:color,'stroke-width':1.5,fill:'none'});
+    dot(p,color);text([p[0],278],tag,color);
+  }
   if(t<2)return;
   const P=point(.7+Math.PI*2*ease((t-2)/2));
-  path([A,P],green,4);path([P,B],gold,4);dot(P,ink);text([P[0]+(P[0]>=400?17:-17),P[1]+(P[1]<=232?-14:23)],'P');
+  el('polygon',{points:[A,P,B].map(v=>v.join(',')).join(' '),fill:'var(--primary-wash)',opacity:.26});
+  path([A,P],green,4);path([P,B],gold,4);dot(P,ink,8);
+  const dy=P[1]<=232?-15:26;
+  const labelX=P[0]+(P[0]>=400?29:-29);
+  text([labelX,P[1]+dy],'P');
   const dist=q=>Math.hypot(P[0]-q[0],P[1]-q[1])/scale;
-  text([400,475],dist(A).toFixed(2)+' + '+dist(B).toFixed(2)+' = '+2*n);
+  const divider=120+560*dist(A)/(2*n);
+  path([[120,495],[divider,495]],green,6);path([[divider,495],[680,495]],gold,6);
+  path([[divider,484],[divider,500]],ink,2);
+  const measure=el('text',{x:400,y:469,'text-anchor':'middle',class:'measure'});
+  for(const [value,color] of [[dist(A).toFixed(2),green],[' + ',ink],[dist(B).toFixed(2),gold],[' = '+2*n,ink]]){
+    const part=el('tspan',{fill:color});
+    part.textContent=value;measure.append(part);
+  }
 }
 function pyramid(n,t){
   // 固定比例正交投影，鏡頭轉到與 AB 平行的視線以觀察截面。
@@ -109,7 +135,7 @@ function quadratic(n,t){
   if(t>=2 && n>=0)for(const x of new Set([c-Math.sqrt(n),c+Math.sqrt(n)])){
     const P=at(x,n);dot(P,green);
     path([P,at(x,0)],green,2,true);
-    text([P[0],P[1]+30],'x ≈ '+round(x),green);
+    text([Math.max(78,Math.min(720,P[0])),368],'x ≈ '+round(x),green);
   }
   if(t>=3)text([400,478],(n<0?0:n===0?1:2)+' 個交點');
 }
@@ -137,10 +163,26 @@ function seek(f){
   const row=rows.find(r=>r.n===(film?initial:+param.value));
   svg.replaceChildren();draw(row.n,t);
   $('h2').textContent=stages[i];
-  $('#formula').textContent=row.formulas[i];
+  const formula=$('#formula');
+  formula.textContent=row.formulas[i];
+  if (topic==='ellipse' && i===2) {
+    const [left,right]=row.formulas[i].split('\n');
+    const first=document.createElement('span');
+    first.textContent=left;
+    first.style.color=green;
+    formula.replaceChildren(first,'\n'+right);
+  }
+  if(film){
+    const remaining=1-clamp((t-i)*duration/4/lesson.enter.seconds);
+    const offset=remaining**(lesson.enter.ease==='power3.out'?4:3);
+    formula.style.transform='translateY('+offset*.65+'em)';
+    formula.style.opacity=1-offset*.55;
+  }
   $('#question').textContent=row.question;
   $('#notes').textContent=row.notes[i];
   $('#value').textContent=row.n;
+  $('#folio span').textContent='0'+(i+1)+' / 04';
+  $('#folio').style.setProperty('--progress',frame/last);
   $('#clock').textContent=(frame/fps).toFixed(2)+' s';
   scrub.value=frame;
   $('nav').childNodes.forEach((btn,k)=>btn.setAttribute('aria-current',String(i===k)));

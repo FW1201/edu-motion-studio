@@ -11,6 +11,27 @@
 
 [自然科 3D 與 Blender 比較](#自然科-3d-實驗與動畫錨定) · [數學動畫與互動解題](#數學動畫與互動解題)
 
+## 四種實際畫面
+
+| 手寫解說 • 光合作用 | 3D 建模 • 等高線 |
+|---|---|
+| [![手寫解說](examples/showcase/sketch.png)](examples/showcase/sketch.png) | [![Blender 地形](examples/showcase/terrain.png)](examples/showcase/terrain.png) |
+| **皮影戲 • 鷸蚌相爭** | **數學藍圖 • 橢圓的兩條焦半徑** |
+| [![皮影戲](examples/showcase/puppet.png)](examples/showcase/puppet.png) | [![數學概念藍圖](examples/showcase/ellipse.png)](examples/showcase/ellipse.png) |
+
+[查看四張原圖與重製方式](examples/showcase/)。手寫與皮影用程式繪製。3D 山體用 Blender Cycles 算圖，等高線由同一座山的網格計算。數學藍圖用兩色標出焦半徑，動點移動時下方量尺同步變化。
+
+### 數學、理工與地理如何選擇畫風
+
+可直接說「同一個題目先給我三種不同構圖的方向板，再照選定的畫風出片」。技能會沿用既有的分鏡體檢與美術流程，從 25 張風格卡或客製設計挑選方向。內建單科指令支援下列卡片，其餘風格依原產線客製。
+
+| 指令 | 可直接指定的 `--style` |
+|---|---|
+| 數學 `math_lesson.py` | `math-dark`、`blueprint`、`whiteboard`、`chalkboard` |
+| 自然科與地理 `science_3d.py` | `cinematic-3d`、`blueprint`、`low-poly` |
+
+互動講義保留調參、作答等控制。用 `render_seek.mjs` 出片或取樣時，自動切換到專用影片構圖，保留讀數與標註。主體位置、字體、標尺、材質與動作依所選風格調整。詳見[學科畫面設計規則](skills/edu-motion-studio/references/lesson-design.md)。
+
 **v3 新增**：
 - **分鏡體檢**：寫動畫程式之前，`slideshow_risk.py` 用 6 個維度（重複、裝飾性畫面、沒有理由的運動、鏡頭意圖、文字為主、電影感撐不起來）替 `storyboard.json` 打分，`variation_check.py` 抓出景別重複、全片靜態、沒有高點、空話描述、hero 沒貫穿等 11 種問題。分數不過不准進方向板——「很像 PPT」在分鏡階段就擋下。
 - **Taste profile 三旋鈕**：畫面變化、運動強度、資訊密度（1–10），依年級給預設值；每幕畫面字數上限跟著密度走。
@@ -117,7 +138,7 @@ python skills/edu-motion-studio/scripts/model_gate.py find heart
 
 ### 何時用 Blender 提高畫質
 
-想看肺部輪廓、山脊陰影或原子表面的反光，可以說「幫我用 Blender 算一張吸氣末的畫面，和原版比較，保留右支氣管標籤」。下方比較圖使用原版自建肺部，重現時加 `--model procedural`。以下是同一幀的實際截圖，左欄用 WebGL，右欄用 Blender Cycles 處理模型光影。兩欄共用原本的鏡頭、標記和幀表。
+想看肺部輪廓、山脊陰影或原子表面的反光，可以說「幫我用 Blender 算一張吸氣末的畫面，和原版比較，保留右支氣管標籤」。下方比較圖保留初版講義構圖和自建肺部，現版的地形細節與排版見頁首樣張。自建肺部可加 `--model procedural`。以下是同一幀的實際截圖，左欄用 WebGL，右欄用 Blender Cycles 處理模型光影。兩欄共用原本的鏡頭、標記和幀表。
 
 ![第 330 格的等高線、肺部和分子，左欄 WebGL，右欄 Blender Cycles](examples/science-3d/blender.png)
 

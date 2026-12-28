@@ -200,6 +200,10 @@ def tokens_css(s):
     v['--font-display'] = t['display']['family']; v['--w-display'] = t['display']['weight']
     v['--font-body'] = t['body']['family']; v['--w-body'] = t['body']['weight']
     v['--font-mono'] = t['mono']; v['--font-hand'] = t.get('hand', t['body']['family'])
+    if s.get('_local_fonts'):
+        for key in ('--font-display', '--font-body', '--font-hand'):
+            for family in ('Sans', 'Serif'):
+                v[key] = v[key].replace(f'"Noto {family} TC"', f'"Noto {family} TC", "Noto {family} CJK TC"')
     for k in SCALE_KEYS:
         v[f'--fs-{k}'] = f'{t["scale"][k]}px'
     v['--lh-display'] = t.get('lh_display', 1.15); v['--lh-body'] = t.get('lh_body', 1.5)

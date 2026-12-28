@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><title>光合作用</title>
+<style>
+/*STYLE*/
+body { margin:0; background:radial-gradient(var(--grid-minor) 1.5px,transparent 1.6px) 0 0 / 1.45vw 1.45vw,var(--bg) }
+svg { width:100vw; height:100vh; display:block }
+text { font-family:var(--font-display); fill:var(--ink); text-anchor:middle }
+</style>
+<!--LIBS-->
+<svg viewBox="0 0 1920 1080" role="img" aria-label="一片葉子如何運用陽光製造糖"></svg>
+<script>
+const svg=document.querySelector('svg'), rc=rough.svg(svg); // lint-ok — every stroke is seeded below
+const ink='var(--ink)',blue='var(--primary)',red='var(--accent)',green='var(--accent-2)';
+const mint='var(--accent-2-wash)',sky='var(--primary-wash)',pink='var(--accent-wash)',yellow='var(--hl)';
+const nodes=[];
+let seed=8;
+function add(content,time=0){
+  if(typeof content==='string')svg.insertAdjacentHTML('beforeend',content);
+  else svg.append(content);
+  const node=svg.lastElementChild;
+  nodes.push([node,time]);
+  return node;
+}
+function draw(d,stroke=ink,width=4,fill='none',time=0,solid=false){
+  return add(rc.path(d,{seed:seed++,stroke,strokeWidth:width,fill,roughness:1.45,
+    fillStyle:solid?'solid':'hachure',fillWeight:4,hachureGap:7,hachureAngle:-34}),time);
+}
+function label(x,y,str,size,color=ink,angle=0,start=0){
+  add(`<text x="${x}" y="${y}" style="fill:${color}" font-size="${size}" transform="rotate(${angle} ${x} ${y})">${str}</text>`,start);
+}
+function arrow(d,head,color,time){
+  draw(d,color,5,'none',time);
+  draw(head,color,5,'none',time+.15);
+}
+// A notebook margin and hand-lettered title from the bundled stroke outlines.
+draw('M 80 0 L 80 1080',pink,2);
+label(291,132,'自 然 筆 記    /   0 1',35,blue,-2);
+draw('M 142 331 Q 414 340 767 304',yellow,54);
+draw('M 153 378 Q 397 361 737 365',ink,4);
+for(const [i,char] of [...'光合作用'].entries()){
+  const strokes=window.HANZI[char].s;
+  strokes.forEach((s,j)=>add(`<path d="${s}" fill="${ink}" transform="translate(${135+i*154} ${340-5*i}) rotate(${i%2?2:-4}) scale(.155 -.155)"/>`,i*.22+j*.022));
+}
+label(440,475,'一片葉子，怎麼做出糖？',54,ink,-2,.95);
+draw('M 169 572 Q 458 557 743 569 L 736 908 Q 455 925 158 915 Z',ink,3,'var(--surface)',1,true);
+draw('M 373 545 L 528 536 L 535 589 L 383 594 Z','none',1,sky,1,true);
+label(446,694,'二氧化碳  ＋  水',55,blue,-2,1.5);
+arrow('M 442 722 L 446 808','M 427 789 L 446 812 L 466 785',ink,2);
+label(527,777,'光能',40,red,-4,2);
+label(445,873,'糖  ＋  氧氣',59,green,1,2.3);
+draw('M 309 896 Q 360 899 397 892',green,4,'none',2.5);
+// A cross-section through the soil and the plant.
+draw('M 845 873 Q 1206 853 1751 869 L 1729 956 Q 1378 997 874 953 Z','none',1,yellow,.6,true);
+draw('M 829 873 Q 1074 844 1317 866 T 1771 869',ink,4,'none',.6);
+for(let i=0;i<26;i++){
+  const x=874+(i*149)%855, y=892+(i*419)%69;
+  draw(`M ${x} ${y} l 11 -4`,'var(--ink-2)',2,'none',.65);
+}
+for(let i=-2;i<=2;i++){
+  const x=1270+76*i;
+  draw(`M 1270 853 Q 1250 900 ${x} 958 M ${x} 958 l ${13*i} 23 M ${x-28*i} 927 l ${35*i} 1`,ink,3,'none',.8);
+}
+draw('M 1255 866 Q 1209 659 1299 321 Q 1260 608 1285 864 Z',ink,4,mint,1,true);
+function leaf(x,y,angle,scale,time) {
+  const trans=`translate(${x} ${y}) rotate(${angle}) scale(${scale})`;
+  const outline='M 0 0 C 105 -148 246 -67 352 -26 C 249 44 120 140 0 0 Z';
+  const parts=[draw(outline,ink,4,mint,time,true),
+    draw('M 4 0 Q 144 -16 349 -26 Q 171 113 4 0 Z','none',1,green,time+.1),
+    draw('M -14 4 Q 120 -14 340 -25',ink,4,'none',time+.12)];
+  for(let j=1;j<=5;j++){
+    const dx=49*j,span=Math.sin(j*Math.PI/6)*57;
+    parts.push(draw(`M ${dx} ${-j*4} l 42 ${-span} M ${dx} ${-j*4} l 47 ${span*.87}`,ink,2.4,'none',time+.15));
+  }
+  parts.forEach(g=>g.setAttribute('transform',trans));
+}
+leaf(1258,710,-153,1.04,1.2);
+leaf(1266,653,-13,1.24,1.35);
+leaf(1263,535,-133,.84,1.45);
+leaf(1284,434,-35,1.02,1.6);
+leaf(1290,365,-106,.67,1.7);
+// Sun, water and gas exchange.
+for(let i=0;i<12;i++){
+  const ray=draw('M 0 -111 L 2 -145',ink,5,'none',2);
+  ray.setAttribute('transform',`translate(960 196) rotate(${30*i})`);
+}
+add(rc.circle(960,196,172,{seed:99,roughness:1.8,stroke:ink,strokeWidth:5,fill:yellow,fillStyle:'solid'}),2);
+draw('M 897 228 Q 939 260 1008 213',red,4,'none',2.2);
+draw('M 933 172 l 1 12 M 978 171 l 1 12',ink,7,'none',2.2);
+label(924,402,'陽光',49,red,-8,2.4);
+arrow('M 1012 328 Q 1041 386 1072 439','M 1043 425 L 1072 443 L 1076 408',red,2.6);
+label(1675,715,'二氧化碳',47,blue,3,3);
+arrow('M 1702 753 Q 1549 790 1458 669','M 1454 703 L 1455 663 L 1493 676',blue,3.2);
+label(1733,211,'氧氣',54,green,6,3.6);
+arrow('M 1572 319 Q 1691 360 1728 243','M 1696 260 L 1729 239 L 1745 275',green,3.8);
+label(1683,457,'糖',54,red,-6,4);
+draw('M 1646 425 C 1661 371 1775 417 1716 474 C 1672 513 1600 456 1654 413',red,3,'none',4.2);
+arrow('M 1510 489 Q 1541 405 1615 425','M 1592 400 L 1619 426 L 1586 441',red,4.3);
+draw('M 876 812 C 837 810 848 772 882 728 C 932 803 905 814 876 812 Z',blue,4,sky,4.5,true);
+label(970,806,'水',58,blue,-4,4.6);
+arrow('M 938 828 Q 935 919 1098 936','M 1073 913 L 1103 935 L 1074 948',blue,4.7);
+window.__duration=7;
+window.__seek=t=>{ for(const [node,start] of nodes) node.style.opacity=Math.min(1,Math.max(0,(t-start)*4)); };
+window.__seek(6);
+window.__ready=true;
+</script></html>

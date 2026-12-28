@@ -111,7 +111,8 @@ def add_mesh(scene, item):
     faces = idx + np.arange(len(matrices))[:, None] * len(xyz)
     mesh = bpy.data.meshes.new('Model')
     mesh.from_pydata(verts.reshape(-1, 3).tolist(), [], faces.reshape(-1, 3).tolist())
-    mesh.polygons.foreach_set('use_smooth', np.ones(len(mesh.polygons), dtype=bool))
+    if not item.get('flat'):
+        mesh.polygons.foreach_set('use_smooth', np.ones(len(mesh.polygons), dtype=bool))
     if item.get('colors'):
         attr = mesh.color_attributes.new(name='Height', type='FLOAT_COLOR', domain='POINT')
         rgb = np.array(item['colors']).reshape(-1, 3)

@@ -23,9 +23,7 @@ p { margin:.4em 0 1.2em; font-size:1.12em }
 #panel { min-width:0 }
 #credits { font-size:.8em; line-height:1.5; margin-top:.65em; color:var(--ink-2) }
 #credits a { color:var(--accent); text-underline-offset:.2em }
-.film header:has(#credit-line:not([hidden])) { white-space:nowrap; letter-spacing:.04em; gap:.7em }
 #credit-line { font-size:.7em; letter-spacing:0; color:var(--ink-2) }
-body:not(.film) #credit-line { display:none }
 #stage {
   position:relative; width:100%; height:min(54vh,38vw); cursor:grab; touch-action:none;
   background:radial-gradient(ellipse at 50% 52%,color-mix(in srgb,var(--accent) 12%,var(--surface)),var(--bg) 80%);
@@ -33,7 +31,7 @@ body:not(.film) #credit-line { display:none }
 }
 #stage:active { cursor:grabbing }
 canvas,svg { display:block; position:absolute; inset:0; width:100%!important; height:100%!important }
-#pin { position:absolute; transform:translate(-50%,-50%); background:var(--surface); color:var(--primary);
+#pin { position:absolute; width:max-content; background:var(--surface); color:var(--primary);
   border:1px solid var(--primary); padding:.18em .54em; font-size:.9em; white-space:nowrap; font-weight:700 }
 #stats { justify-content:center; gap:1.7em; font-size:1em; padding:.7em .2em; background:var(--surface); color:var(--accent) }
 nav { gap:.5em }
@@ -49,10 +47,6 @@ input { accent-color:var(--accent); flex:1; min-width:0; margin:0; cursor:pointe
 #reading { color:var(--accent) }
 .tools,footer { font-size:.9em }
 .tools { padding:.65em 0 0 }
-.film .interactive,[hidden] { display:none!important }
-.film main { height:97vh; grid-template-rows:auto 1fr auto; gap:1vh }
-.film #stage { height:61vh }
-.film { font-size:1.58vw }
 @media(max-width:850px) {
   body:not(.film) section { display:flex; flex-direction:column; gap:1em }
   body:not(.film) #panel { width:100%; order:-1 }
@@ -66,9 +60,13 @@ input { accent-color:var(--accent); flex:1; min-width:0; margin:0; cursor:pointe
   body:not(.film) #pin { font-size:.78em }
   body:not(.film) #counter { display:none }
 }
+[hidden],body:not(.film) #credit-line { display:none!important }
+/*FILM*/
 </style>
 <main>
-<header><b>自然科立體實驗室</b><span id="subject"></span><span id="credit-line" hidden></span><span id="counter"></span></header>
+<div id="folio"><b></b><span></span><i></i></div>
+<header><b>自然科立體實驗室</b><span id="subject"></span><span id="counter"></span></header>
+<span id="credit-line" hidden></span>
 <section>
 <article><div id="tag"></div><h1></h1><h2></h2><p></p><div id="note"></div><div class="interactive" id="credits" hidden></div></article>
 <div id="panel">

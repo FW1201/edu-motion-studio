@@ -22,12 +22,12 @@ def solve(topic, n, c):
     n, c = map(sp.Integer, (n, c))
     if topic == 'ellipse':
         focus = sp.sqrt(n*n-c*c)
-        question = f'半軸為 {n}、{c}。動點到兩個焦點的距離和是多少？'
+        question = f'長半軸 {n}、短半軸 {c}。動點 P 到兩個焦點的距離和是多少？'
         formulas = [f'x²/{n*n} + y²/{c*c} = 1', f'f² = {n}² − {c}² = {focus**2}',
-                    f'PF₁ = {n} + f cos θ', f'PF₁ + PF₂ = 2 × {n} = {2*n}']
+                    f'PF₁ = {n} + f cos θ\nPF₂ = {n} − f cos θ', f'PF₁ + PF₂ = 2 × {n} = {2*n}']
         notes = ['先用長短軸定位橢圓，猜猜靠近焦點時距離和會變嗎？',
                  f'兩個焦點在長軸上，離中心各 {focus} 單位。',
-                 '令 P = (a cos θ, b sin θ)。由距離公式得到兩條焦半徑 a ± f cos θ。',
+                 f'令 P = ({n} cos θ, {c} sin θ)，焦距的一半 f = {str(focus).replace("sqrt", "√")}。',
                  '兩個含 cos θ 的項恰好抵消。試著改變長半軸再驗算。']
         x = sp.Symbol('x')
         check = sp.expand((n*x+focus)**2+c*c*(1-x*x)-(n+focus*x)**2)
@@ -104,7 +104,10 @@ def build(spec):
         display = f'{float(sp.deg(answer)):.2f}°' if topic=='pyramid' else str(answer).replace('sqrt', '√')
         rows.append(dict(n=n, question=question, formulas=formulas, notes=notes,
                          answer=str(answer), display=display))
-    return dict(topic=topic,title=title,label=label,style=style,params={key:initial,other:fixed},
+    motion = load_style(style)['motion']
+    return dict(topic=topic,title=title,label=label,style=style,
+                enter=dict(ease=motion['ease']['enter'],seconds=motion['dur']['enter']),
+                params={key:initial,other:fixed},
                 initial=initial,fixed=fixed,rows=rows,answer=rows[initial-low]['answer'],
                 unit='rad' if topic=='pyramid' else '',fps=30,duration=24)
 
@@ -116,7 +119,9 @@ def render(data):
     three = ''
     if data['topic']=='pyramid':
         three = '/*'+(vendor/'three.LICENSE').read_text(encoding='utf-8')+'*/\n'+(vendor/'three.min.js').read_text(encoding='utf-8')
-    for name, text in [('TOKENS',tokens_css(style)),('DATA',json.dumps(data,ensure_ascii=False).replace('<',r'\u003c')),
+    for name, text in [('TOKENS',tokens_css(style)),
+                       ('FILM',(TEMPLATES.parent/'film.css').read_text(encoding='utf-8')),
+                       ('DATA',json.dumps(data,ensure_ascii=False).replace('<',r'\u003c')),
                        ('THREE',three),('BOARD',(TEMPLATES/'board.js').read_text(encoding='utf-8'))]:
         html = html.replace('/*'+name+'*/',text)
     return html

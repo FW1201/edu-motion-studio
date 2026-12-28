@@ -2,7 +2,7 @@
 function makeModel() {
   const iodine=material('cool',{roughness:.28});
   iodine.color.setHSL(.74,.64,.6);
-  const hydrogen=material('white',{roughness:.33});
+  const hydrogen=material(bright,{roughness:.33});
   const groups=Array.from({length:3},()=>{
     const group=new T.Group();
     scene.add(group);

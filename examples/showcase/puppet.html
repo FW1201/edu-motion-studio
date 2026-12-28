@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8"><title>鷸蚌相爭，漁人得利</title>
+<style>
+/*STYLE*/
+body { margin:0; background:var(--bg) }
+svg { display:block; width:100vw; height:100vh; color:var(--ink) }
+.red { fill:var(--primary) } .jade { fill:var(--accent) } .lit { fill:var(--surface) }
+.gold { fill:var(--accent-2) } .ink { fill:var(--ink) }
+.cut { fill:none; stroke:var(--surface); stroke-width:4; stroke-linecap:round }
+text { font-family:var(--font-display); font-weight:var(--w-display); text-anchor:middle }
+</style>
+<svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="鷸鳥的長嘴被河蚌夾住，遠處的漁人正撐船靠近">
+<defs>
+  <radialGradient id="lamp" cx="58%" cy="40%" r="70%">
+    <stop stop-color="color-mix(in srgb,var(--surface),white 66%)"/>
+    <stop offset=".55" stop-color="var(--surface)"/>
+    <stop offset=".87" stop-color="var(--accent-2)"/>
+    <stop offset="1" stop-color="var(--primary)"/>
+  </radialGradient>
+  <filter id="paper">
+    <feTurbulence type="fractalNoise" baseFrequency=".54 .48" numOctaves="4" seed="9" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <filter id="shadow" x="-20%" y="-20%" width="145%" height="150%">
+    <feDropShadow dx="-9" dy="11" stdDeviation="6" flood-color="var(--ink)" flood-opacity=".36"/>
+  </filter>
+  <pattern id="key" width="76" height="36" patternUnits="userSpaceOnUse">
+    <path d="M0 30 H35 V6 H8 V21 H23 V15 M76 6 H43 V30 H68 V15 H55 V21" fill="none" stroke="var(--accent-2)" stroke-width="4"/>
+  </pattern>
+  <pattern id="scale" width="42" height="28" patternUnits="userSpaceOnUse">
+    <path d="M0 0 Q21 33 42 0 M-21 14 Q0 47 21 14 Q42 47 63 14" fill="none" stroke="var(--surface)" stroke-width="3"/>
+  </pattern>
+  <g id="hinge" stroke="var(--ink)" stroke-width="4">
+    <circle r="14" class="gold"/><circle r="6" class="lit"/>
+  </g>
+  <g id="plume" stroke-linejoin="round">
+    <path d="M0 0 Q-100 -41 -257 -28 Q-410 -18 -480 -60 C-445 8 -391 25 -275 28 Q-100 46 0 0Z" stroke="var(--ink)" stroke-width="7"/>
+    <path d="M-32 0 Q-167 4 -272 0 Q-397 -1 -436 -30 M-240 0 l-54 -18 M-282 -2 l-49 -14 M-329 -5 l-36 -9 M-209 0 l-48 16 M-262 0 l-46 14 M-320 -3 l-42 9" class="cut"/>
+    <path d="M-375 -9 Q-442 -35 -445 -28 Q-426 1 -375 -9" class="lit"/>
+    <circle cx="-412" cy="-17" r="7" class="ink"/>
+  </g>
+  <g id="jointFlower">
+    <g id="petals" class="lit"/>
+    <circle r="17" class="gold" stroke="var(--ink)" stroke-width="3"/>
+    <use href="#hinge" transform="scale(.65)"/>
+  </g>
+  <g id="shell" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round">
+    <path class="red" d="M0 0 Q-47 -133 -116 -138 Q-146 -177 -195 -154 Q-250 -180 -282 -142 Q-342 -151 -366 -106 Q-413 -93 -409 -51 Q-449 -40 -426 -3 Q-293 36 -136 16Z"/>
+    <g id="ribs" class="gold" stroke-width="4"/>
+    <path d="M-427 -3 Q-312 -48 -184 -30 Q-104 -20 0 0 Q-196 53 -427 -3Z" class="jade"/>
+    <path d="M-411 -6 Q-292 -26 -201 -15 Q-129 -3 -16 0 Q-166 24 -411 -6Z" class="lit" stroke-width="3"/>
+    <use href="#jointFlower" transform="translate(-92 -34) scale(.65)"/>
+  </g>
+  <g id="reed">
+    <path d="M0 0 Q-153 -246 -145 -368 Q-84 -247 0 0 Q-27 -328 49 -410 Q6 -315 0 0 Q45 -267 149 -311 Q72 -233 0 0 Q132 -226 225 -193 Q114 -163 0 0"/>
+    <path d="M-24 -49 Q-110 -265 -133 -458 M12 -41 Q47 -177 86 -298" fill="none" stroke="var(--ink)" stroke-width="5"/>
+    <path d="M-144 -476 l-17 -95 M88 -300 l24 -70" fill="none" stroke="var(--ink)" stroke-width="21" stroke-linecap="round"/>
+  </g>
+  <g id="cloud" fill="none" stroke="var(--primary)" stroke-width="4">
+    <path d="M0 0 H293 C348 -2 314 -58 279 -30 C284 -81 211 -84 195 -41 C165 -74 122 -29 168 -23 H74 M-27 15 H213 M244 15 H400 M86 31 H265"/>
+  </g>
+</defs>
+<rect width="1920" height="1080" fill="url(#lamp)"/>
+<circle cx="1423" cy="312" r="194" class="red" opacity=".73"/>
+<g opacity=".52"><use href="#cloud" transform="translate(1282 218) scale(1.2)"/><use href="#cloud" transform="translate(433 384) scale(.55)"/></g>
+<!-- The far bank and the ferryman are behind the lit leather figures. -->
+<path d="M0 601 L227 477 L290 496 L483 343 L674 472 L832 465 L950 583 L1250 544 L1468 376 L1501 395 L1684 258 L1920 371 V852 H0Z" class="red" opacity=".17"/>
+<path d="M0 742 Q343 576 428 581 Q507 605 604 523 L731 581 L1128 763 L1457 539 L1550 571 L1920 352 V833 H0Z" class="ink" opacity=".19"/>
+<path d="M0 820 Q340 674 583 718 Q1103 682 1282 644 Q1600 593 1920 511 V837 H0Z" class="jade" opacity=".44"/>
+<path d="M0 771 Q493 706 922 748 Q1538 791 1920 702 V1080 H0Z" fill="var(--surface)" opacity=".68"/>
+<g id="ripples" stroke="var(--bg)" opacity=".48" stroke-width="3" stroke-linecap="round"/>
+<g class="ink" transform="translate(433 766) scale(.76)" opacity=".86">
+  <path d="M-194 -41 Q-119 -8 186 -35 L125 0 H-120 Q-156 -9 -194 -41 M-127 -40 Q-105 -129 -24 -39 Z"/>
+  <path d="M-7 -37 L12 -97 L11 -141 L43 -144 L68 -102 L59 -74 L89 -39 L66 -34 L32 -69 L10 -34Z"/>
+  <circle cx="36" cy="-153" r="17"/><path d="M-7 -159 L31 -190 L88 -166Z"/>
+  <path d="M43 -127 L82 -91 L98 -137 M12 -125 L37 -99 L80 -106" fill="none" stroke="var(--ink)" stroke-width="15"/>
+  <path d="M61 -219 L159 12" stroke="var(--ink)" stroke-width="6"/>
+</g>
+<g transform="translate(1704 778)" filter="url(#shadow)"><use id="topShell" href="#shell"/></g>
+<g id="bird" filter="url(#shadow)" class="ink" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="7">
+  <!-- Pinned split legs. -->
+  <path d="M891 530 L741 703 L772 891 M1004 572 L954 710 L1056 905" fill="none" stroke-width="25"/>
+  <path d="M891 530 L741 703 L772 891 M1004 572 L954 710 L1056 905" fill="none" stroke="var(--accent-2)" stroke-width="9"/>
+  <path d="M726 912 L768 875 L851 885 L791 894 L854 922 L776 901Z M997 927 L1052 893 L1150 903 L1087 912 L1147 942 L1060 918Z"/>
+  <use href="#hinge" x="741" y="703"/><use href="#hinge" x="954" y="710"/>
+  <g transform="translate(790 513) scale(.54)">
+    <use href="#plume" transform="rotate(-27)" class="jade"/><use href="#plume" transform="rotate(-14)" class="red"/>
+    <use href="#plume" class="gold"/>
+  </g>
+  <g transform="translate(1065 480) scale(.78)">
+    <use href="#plume" transform="rotate(107)" class="red"/><use href="#plume" transform="rotate(96)" class="jade"/>
+    <use href="#plume" transform="rotate(85)" class="red"/><use href="#plume" transform="rotate(74)" class="gold"/>
+  </g>
+  <path class="red" d="M675 524 Q760 410 990 437 Q1126 475 1160 541 Q1009 741 793 563Z"/>
+  <path d="M718 512 Q925 459 1134 525 Q1013 713 812 555Z" fill="url(#scale)" stroke-width="4"/>
+  <path class="jade" d="M1038 561 Q1138 528 1072 406 C992 256 1178 207 1267 371 L1225 413 C1140 295 1103 337 1163 424 Q1233 563 1098 597Z"/>
+  <path class="cut" stroke-width="8" d="M1108 551 Q1160 512 1110 406 C1040 276 1160 243 1230 369 M1128 545 Q1184 506 1132 401"/>
+  <g id="wing" transform="translate(990 490)">
+    <g id="feathers"/>
+    <path class="red" d="M17 28 Q-110 115 -261 -147 Q-161 -188 -160 -275 Q-24 -218 17 28Z"/>
+    <path class="jade" d="M12 23 Q-117 70 -217 -137 Q-161 -154 -155 -224 Q-50 -160 12 23Z"/>
+    <path d="M-26 4 Q-137 28 -188 -127 Q-141 -161 -150 -184 Q-78 -142 -26 4Z" fill="url(#scale)" stroke-width="3"/>
+    <circle r="62" class="red"/><use href="#jointFlower"/>
+  </g>
+  <g id="head">
+    <path class="gold" d="M1257 382 Q1439 546 1540 809 Q1398 565 1234 416Z"/>
+    <path d="M1265 403 Q1412 554 1530 787" class="cut"/>
+    <path class="red" d="M1149 348 Q1090 309 1090 265 Q1137 314 1190 307 Q1288 304 1297 412 L1257 459 Q1192 441 1171 381 L1120 384Z"/>
+    <path d="M1152 352 L1196 328 Q1269 311 1286 407 Q1218 379 1152 352Z" class="lit" stroke-width="4"/>
+    <circle cx="1231" cy="362" r="24" class="gold"/>
+    <circle cx="1237" cy="365" r="12"/><circle cx="1230" cy="357" r="4" class="lit" stroke="none"/>
+    <path d="M1199 386 L1250 430 M1205 406 L1222 427" class="cut"/>
+  </g>
+</g>
+<g transform="translate(1704 778)" filter="url(#shadow)">
+  <use href="#shell" transform="scale(1 -1) rotate(11)"/>
+  <use href="#hinge" transform="scale(1.7)"/>
+</g>
+<g id="willows" class="ink"/>
+<g class="ink" opacity=".95"><use href="#reed" transform="translate(113 1050) scale(.79)"/>
+<use href="#reed" transform="translate(1833 1022) scale(-.77 .94)"/>
+<use href="#reed" transform="translate(289 1104) scale(.36)"/></g>
+<path class="ink" d="M0 1015 Q200 924 456 974 Q802 1025 1407 960 Q1610 933 1920 918 V1080 H0Z"/>
+<g class="ink">
+  <text x="221" y="265" font-size="132" id="title"/>
+  <text x="356" y="229" font-size="52" id="second"/>
+  <rect x="324" y="475" width="64" height="110" rx="7" class="red"/>
+  <text x="356" y="521" font-size="39" class="lit">寓<tspan x="356" dy="46">言</tspan></text>
+</g>
+<rect width="1920" height="1080" filter="url(#paper)" opacity=".29" style="mix-blend-mode:multiply"/>
+<rect x="24" y="24" width="1872" height="1032" fill="none" stroke="var(--bg)" stroke-width="64"/>
+<rect x="58" y="58" width="1804" height="964" fill="none" stroke="var(--ink)" stroke-width="12"/>
+<path fill="url(#key)" d="M0 0 H1920 V36 H0 Z M0 1044 H1920 V1080 H0 Z"/>
+<path fill="url(#key)" transform="rotate(90)" d="M0 -36 H1080 V0 H0 Z M0 -1920 H1080 V-1884 H0 Z"/>
+</svg>
+<script>
+function repeat(id,count,draw){
+  document.getElementById(id).innerHTML=Array.from({length:count},(_,i)=>draw(i)).join('');
+}
+repeat('title',4,i=>`<tspan x="221" dy="${i?148:0}">${'鷸蚌相爭'[i]}</tspan>`);
+repeat('second',4,i=>`<tspan x="356" dy="${i?65:0}">${'漁人得利'[i]}</tspan>`);
+repeat('petals',10,i=>`<path d="M0 -14 Q-26 -46 0 -53 Q26 -46 0 -14" stroke="var(--ink)" stroke-width="2" transform="rotate(${36*i})"/>`);
+repeat('feathers',8,i=>`<use href="#plume" class="${['jade','red','gold','red'][i%4]}" transform="rotate(${-1+8*i}) scale(${1.01-.015*i})"/>`);
+repeat('ribs',7,i=>`<path d="M-105 -26 Q-188 ${-47-16*i} ${-395+44*i} ${-39-11*i-42*Math.sin(i*.54)} Q-208 ${-55-16*i} -105 -26Z"/>`);
+repeat('ripples',60,i=>`<path d="M${70+Math.abs(Math.sin(i*222.43))*1586} ${780+(i*47)%163} h${35+(i*43)%186}"/>`);
+repeat('willows',9,i=>{
+  const x=1432+i*55, y=78+6*i*i;
+  return `<path d="M${x+64} 19 Q${x-15} ${y*.45} ${x} ${y+50}" fill="none" stroke="var(--ink)" stroke-width="5"/>`+
+    Array.from({length:6},(_,j)=>`<path d="M0 0 Q-46 26 -27 82 Q-22 51 0 0" transform="translate(${x+33*(1-j/5)**2} ${50+j*y/6}) scale(${j%2?1:-1} 1)"/>`).join('');
+});
+window.__duration=7;
+window.__seek=t=>{
+  const p=Math.sin(Math.PI*Math.min(1,t/4)/2);
+  document.querySelector('#wing').setAttribute('transform',`translate(990 490) rotate(${(p-1)*14})`);
+  document.querySelector('#head').setAttribute('transform',`rotate(${(p-1)*23} 1194 358)`);
+  document.querySelector('#topShell').setAttribute('transform',`rotate(${2+20*(1-p)})`);
+};
+window.__seek(4);
+window.__ready=true;
+</script></html>

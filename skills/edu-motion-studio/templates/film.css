@@ -1,0 +1,83 @@
+/* Film view is a composition in its own right. Nothing here affects the classroom controls. */
+.film { --edge:5vw; --quiet:color-mix(in oklab,var(--ink) 8%,transparent);
+  --faint:color-mix(in oklab,var(--ink) 3%,transparent);
+  background:radial-gradient(ellipse 57% 68% at 68% 46%,var(--surface),var(--bg));
+  font-size:1.55vw; font-variant-numeric:tabular-nums }
+.film main { position:relative; width:100vw; height:100vh; padding:0; display:block }
+.film nav,.film header,.film .interactive,.film #tag,.film #clock { display:none }
+.film section { position:absolute; inset:0 var(--edge); display:grid; grid-template-columns:33% 65%;
+  align-items:center; justify-content:space-between; gap:0 }
+.film article { padding:0; min-width:0 }
+.film #stage { background:none; border:0; height:68vh; width:100%; overflow:visible }
+.film :is(h1,.film-title) { margin:0; font:var(--w-display) 3.9vw/1.28 var(--font-display);
+  letter-spacing:var(--ls-display); color:var(--ink); text-wrap:balance }
+.film h2 { margin:2.8vw 0 .65vw; color:var(--primary); font:var(--w-display) 2.08vw/1.35 var(--font-body) }
+.film p { margin:0; color:var(--ink); font-size:1.58vw; line-height:1.7; text-wrap:pretty }
+.film #notes { color:var(--ink-2); font-size:1.47vw }
+.film #formula { font-size:1.68vw; line-height:1.45; padding:.4vw 0 .4vw 1.1vw; background:none;
+  margin:1.4vw 0; overflow-wrap:anywhere }
+.film #note,.film #stats,.film #credit-line { position:absolute; font-size:1.25vw; padding:0; border:0;
+  letter-spacing:.03em; background:none; text-align:left; line-height:1.55 }
+.film #stats { right:0; bottom:9vh; font-size:1.4vw; color:var(--primary) }
+.film #note { width:52%; left:0; bottom:9vh; text-wrap:balance }
+.film #pin { font-size:1.38vw; color:var(--primary); background:var(--bg); border:0;
+  border-bottom:2px solid currentColor; padding:.21em .52em; letter-spacing:.04em }
+.film #credit-line { bottom:2.7vh; color:var(--ink-2); font-size:1.1vw; left:var(--edge) }
+.film #panel { min-width:0 }
+.film #folio { display:flex; position:absolute; inset:6vh var(--edge) auto;
+  align-items:center; gap:1.2vw; font-size:1.3vw; line-height:1.2; letter-spacing:.16em;
+  font-weight:var(--w-display); color:var(--ink-2) }
+#folio { display:none }
+#folio::before { content:""; height:.18vw; width:2.4vw; background:var(--primary) }
+#folio::after { content:""; flex:1; border-top:1px solid var(--grid-major) }
+#folio span { order:1; color:var(--primary); font:1.22vw var(--font-mono); letter-spacing:.06em }
+.film #folio i { position:absolute; left:0; top:88vh; width:90vw; height:.16vw;
+  transform-origin:left; transform:scaleX(var(--progress)); background:var(--primary) }
+.film[data-style="cinematic-3d"] {
+  background:radial-gradient(ellipse 48% 62% at 65% 44%,color-mix(in oklab,var(--accent) 12%,var(--surface)),var(--bg)) }
+.film[data-style="cinematic-3d"] #folio { color:var(--accent) }
+.film[data-style="cinematic-3d"] #pin { background:var(--surface) }
+.film[data-style="cinematic-3d"] article { padding-bottom:4vh }
+.film[data-style="blueprint"] {
+  background:
+   linear-gradient(var(--faint) 1px,transparent 1px) center / 1.6vw 1.6vw,
+   linear-gradient(90deg,var(--faint) 1px,transparent 1px) center / 1.6vw 1.6vw,
+   linear-gradient(var(--quiet) 1px,transparent 1px) center / 9.6vw 9.6vw,
+   linear-gradient(90deg,var(--quiet) 1px,transparent 1px) center / 9.6vw 9.6vw,
+   radial-gradient(ellipse at 61% 38%,var(--surface),var(--bg)) }
+.film[data-style="blueprint"] main::before { content:""; position:absolute; inset:2.6vh 1.55vw;
+  border:1px solid var(--grid-major); outline:1px solid var(--quiet); outline-offset:.32vw }
+.film[data-style="blueprint"] #folio::before { height:1.4vw; width:1.4vw; background:
+  linear-gradient(var(--primary),var(--primary)) center / 100% 2px no-repeat,
+  linear-gradient(var(--primary),var(--primary)) center / 2px 100% no-repeat }
+.film[data-style="blueprint"] #folio span,.film[data-style="blueprint"] h2 { color:var(--accent) }
+.film[data-style="blueprint"] :is(h1,.film-title) { font-size:3.5vw }
+.film[data-style="blueprint"] #stage { outline:1px solid var(--grid-major); outline-offset:.12vw }
+.film[data-style="blueprint"] #stage::before,.film[data-style="blueprint"] #stage::after {
+  content:""; width:1.25vw; height:1.25vw; position:absolute; border-color:var(--primary); border-style:solid }
+.film[data-style="blueprint"] #stage::before { left:-.15vw; top:-.15vw; border-width:2px 0 0 2px }
+.film[data-style="blueprint"] #stage::after { right:-.15vw; bottom:-.15vw; border-width:0 2px 2px 0 }
+.film[data-style="blueprint"] #pin { color:var(--accent) }
+.film[data-style="low-poly"] section,.film[data-style="math-dark"] section,
+.film[data-style="whiteboard"] section { grid-template-columns:65% 33% }
+.film[data-style="low-poly"] article,.film[data-style="math-dark"] article,
+.film[data-style="whiteboard"] article { order:1 }
+.film[data-style="low-poly"] #stage { background:linear-gradient(160deg,var(--surface) 50%,var(--hl) 50%) }
+.film[data-style="whiteboard"],.film[data-style="chalkboard"] {
+  background:radial-gradient(var(--grid-minor) 1px, transparent 1px) 0 0/1.4vw 1.4vw,var(--bg) }
+.film[data-style="whiteboard"] #stage { background:var(--surface); box-shadow:var(--shadow); transform:rotate(var(--tilt)) }
+.film[data-style="chalkboard"] #formula { border:0; border-bottom:.15vw dashed var(--accent); padding-left:0 }
+.film[data-style="whiteboard"] #formula { border:0; padding-left:0; background:linear-gradient(transparent 62%,var(--hl) 62%) }
+.film[data-style="math-dark"] :is(h1,.film-title) { font-size:3.55vw }
+
+.film :is(h1,.film-title) { white-space:pre-line; line-height:1.33 }
+.film #stage text { font-size:1.5rem; font-variant-numeric:tabular-nums }
+.film[data-style="cinematic-3d"] #panel::before {
+  content:""; position:absolute; z-index:-1; inset:10% 0 10% 36%;
+  background:radial-gradient(var(--grid-major) 1px,transparent 1px) center / 1.2vw 1.2vw;
+  mask-image:radial-gradient(ellipse,var(--ink),transparent 74%) }
+.film[data-style="cinematic-3d"] main { isolation:isolate }
+.film[data-style="blueprint"] #stage text { font-family:var(--font-mono) }
+.film[data-style="blueprint"] #stage text.measure { font-size:1.75rem; font-weight:bold }
+.film[data-style="blueprint"] #folio i { background:var(--accent) }
+.film #panel #stage { top:-4.6vh }

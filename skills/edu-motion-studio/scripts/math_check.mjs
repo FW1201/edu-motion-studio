@@ -42,11 +42,14 @@ async function check(browser,file){
       return {
         frame:+document.querySelector('#scrub').value,
         fits:document.body.scrollWidth<=innerWidth && document.body.scrollHeight<=innerHeight+1,
+        controls:document.querySelector('nav').clientHeight,
+        styled:document.body.dataset.style===lesson.style && document.querySelector('#folio').clientHeight>0,
         title:document.querySelector('h2').textContent,
         svg:document.querySelector('svg').innerHTML
       };
     },f);
     assert.equal(result.frame,f);
+    assert.ok(!result.controls && result.styled, topic+' 影片風格或控制列有誤');
     assert.ok(result.fits,topic+' 影片版溢出');
     assert.equal(result.title,['預測','建構','推導','驗算'][Math.floor(f/180)]);
     assert.doesNotMatch(result.svg,/NaN|undefined|Infinity/);

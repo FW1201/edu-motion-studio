@@ -4,6 +4,35 @@ import {join,parse} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
 
+// SwiftShader can round an occasional fragment one colour level differently.
+// Preserve exact DOM/geometry checks and exact pixels outside the rendered model.
+async function sameFrame(page, first, replay) {
+  if (first.equals(replay)) return true;
+  return page.evaluate(async frames=>{
+    const canvas=document.createElement('canvas');
+    canvas.width=innerWidth; canvas.height=innerHeight;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    const [a,b]=await Promise.all(frames.map(async data=>{
+      const image=new Image();
+      image.src='data:image/png;base64,'+data;
+      await image.decode();
+      ctx.drawImage(image,0,0);
+      return ctx.getImageData(0,0,innerWidth,innerHeight).data;
+    }));
+    const bounds=renderer.domElement.getBoundingClientRect();
+    const label=document.querySelector('#pin').getBoundingClientRect();
+    let count=0;
+    for (let i=0;i<a.length;i++) {
+      if (a[i]===b[i]) continue;
+      const pixel=i>>2, x=pixel%innerWidth, y=Math.floor(pixel/innerWidth);
+      if (x<bounds.left || x>=bounds.right || y<bounds.top || y>=bounds.bottom
+          || (x>=label.left && x<label.right && y>=label.top && y<label.bottom)
+          || Math.abs(a[i]-b[i])>1 || ++count>bounds.width*bounds.height*.0001) return false;
+    }
+    return true;
+  },[first.toString('base64'),replay.toString('base64')]);
+}
+
 async function check(browser,file) {
   const page=await browser.newPage({offline:true,viewport:{width:960,height:540}});
   const errors=[];
@@ -58,6 +87,9 @@ async function check(browser,file) {
   async function inspect(f) {
     const state=await page.evaluate(t=>{
       window.__seek(t);
+      if (document.body.dataset.style!==lesson.style) throw new Error('風格卡未套用');
+      if (document.querySelector('nav').clientHeight || !document.querySelector('#folio').clientHeight)
+        throw new Error('影片仍顯示講義控制或缺少段落標記');
       if (lesson.model?.kind==='open' && !document.querySelector('#pin').hidden) {
         const target=cues.filter(c=>c.frame<=frame).at(-1).target;
         const names={trachea:'trachea',bronchus:'right_main_bronchus',diaphragm:'diaphragm',
@@ -74,6 +106,8 @@ async function check(browser,file) {
       const rect=document.querySelector('#stage').getBoundingClientRect();
       return {
         title:document.querySelector('h2').textContent,
+        label:document.querySelector('#pin').textContent,
+        box:[pin.x,pin.y,pin.width,pin.height],
         frame:Number(document.querySelector('#scrub').value),
         x:+dot.getAttribute('cx')/rect.width,y:+dot.getAttribute('cy')/rect.height,
         onScreen:pin.left>=rect.left && pin.right<=rect.right && pin.top>=rect.top && pin.bottom<=rect.bottom,
@@ -104,9 +138,9 @@ async function check(browser,file) {
   const expected=await inspect(sample);
   const image=await page.screenshot();
   await inspect(0);
-  assert.ok(!image.equals(await page.screenshot()),topic+' 畫面沒有變化');
+  assert.ok(!await sameFrame(page,image,await page.screenshot()),topic+' 畫面沒有變化');
   assert.deepEqual(await inspect(sample),expected);
-  assert.ok(image.equals(await page.screenshot()),topic+' 倒帶後畫面不一致');
+  assert.ok(await sameFrame(page,image,await page.screenshot()),topic+' 倒帶後畫面不一致');
   assert.deepEqual(errors,[]);
   console.log('✓',topic,targets.size,'個時間點，互動、投影與倒帶通過');
   await page.close();

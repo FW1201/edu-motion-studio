@@ -16,6 +16,7 @@ def read(path):
     return path.read_text(encoding='utf-8')
 
 
+STYLES = ('cinematic-3d', 'blueprint', 'low-poly')
 CATALOG = json.loads(read(TEMPLATE / 'catalog.json'))
 
 
@@ -46,8 +47,12 @@ def speech_time(entry, scenes, vo, lead):
     return start + offset
 
 
-def compile_scene(topic, spec=None, timeline=None, vo=None, value=None):
-    data = CATALOG[topic].copy()
+def compile_scene(topic, spec=None, timeline=None, vo=None, value=None, style=STYLES[0]):
+    if style not in STYLES:
+        raise ValueError('未知的自然科風格')
+    motion = load_style(style)['motion']
+    data = dict(CATALOG[topic], style=style, camera_move=dict(
+        ease=motion['ease']['move'], seconds=motion['dur']['move']))
     label, unit, low, high, step, default = data['parameter']
     value = default if value is None else number(value, label)
     ticks = (value-low)/step
@@ -103,8 +108,8 @@ def compile_scene(topic, spec=None, timeline=None, vo=None, value=None):
     return dict(data, topic=topic, fps=fps, frames=frames, cues=cues, value=value)
 
 
-def css():
-    return tokens_css(dict(load_style('cinematic-3d'), _local_fonts=True))
+def css(style=STYLES[0]):
+    return tokens_css(dict(load_style(style), _local_fonts=True))
 
 
 def encode(data):
@@ -119,7 +124,8 @@ def render(scene, meshes=None):
     vendor = assets / 'vendor'
     html = read(TEMPLATE / 'stage.html')
     parts = {
-        'TOKENS': css(),
+        'TOKENS': css(scene['style']),
+        'FILM': read(TEMPLATE.parent/'film.css'),
         'THREE': '/*' + read(vendor/'three.LICENSE') + '*/\n' + read(vendor/'three.min.js'),
         'KIT': read(assets/'styles'/'three-kit.js'),
         'MODEL': read(TEMPLATE / (script + '.js')).replace('/*MESHES*/', encode(meshes)),
@@ -147,6 +153,7 @@ def main():
     cli.add_argument('--model', choices=['auto', 'open', 'cached', 'procedural'],
                      help='肺部單科預設 auto，open 需開放模型，cached 只查快取，procedural 自建')
     cli.add_argument('--cache-dir', type=Path, help='指定肺部模型快取目錄')
+    cli.add_argument('--style', choices=STYLES, help='自然科單科風格卡')
     cli.add_argument('--value', type=float, help='實驗參數')
     cli.add_argument('--sync', type=Path, help='自訂時間或旁白錨點 JSON')
     cli.add_argument('--timeline', type=Path, help='字幕 timeline.json')
@@ -156,7 +163,7 @@ def main():
     if (a.model or a.cache_dir) and a.topic != 'lungs':
         cli.error('--model、--cache-dir 僅適用於 lungs 單科')
     if a.gallery:
-        if not a.out or a.topic or a.list or a.value is not None or a.sync or a.timeline or a.vo or a.report:
+        if not a.out or a.topic or a.list or a.style or a.value is not None or a.sync or a.timeline or a.vo or a.report:
             cli.error('總覽頁用法 --gallery -o lab.html')
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(gallery(), encoding='utf-8')
@@ -176,7 +183,7 @@ def main():
         if (a.timeline or a.vo) and not (a.sync and a.timeline and a.vo):
             cli.error('使用對時資料時需一併提供 --sync、--timeline、--vo')
         data = compile_scene(a.topic, json.loads(read(a.sync)) if a.sync else None,
-                             json.loads(read(a.timeline)) if a.timeline else None, a.vo, a.value)
+                             json.loads(read(a.timeline)) if a.timeline else None, a.vo, a.value, a.style or STYLES[0])
         meshes = None
         if a.topic == 'lungs':
             model, meshes = resolve_lungs(a.model or 'auto', a.cache_dir)

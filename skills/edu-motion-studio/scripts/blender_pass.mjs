@@ -23,7 +23,7 @@ function capture() {
     meshes.push({
       positions: Array.from(attr.position.array),
       indices: geo.index && Array.from(geo.index.array),
-      matrices, color: mat.color.toArray(), roughness: mat.roughness,
+      matrices, color: mat.color.toArray(), roughness: mat.roughness, flat: mat.flatShading,
       colors: mat.vertexColors && Array.from(attr.color.array),
       shell, atom: lesson.topic === 'reaction' && geo.type === 'SphereGeometry'
     });

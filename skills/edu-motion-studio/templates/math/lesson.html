@@ -13,10 +13,10 @@ section{display:grid;grid-template-columns:57% 40%;gap:3%;align-items:center}
 #stage{background:var(--surface);border:1px solid var(--grid-major);position:relative;height:min(55vh,35vw)}
 svg{display:block;width:100%;height:100%;font:1.3rem var(--font-body);touch-action:none}
 text{paint-order:stroke;stroke:var(--surface);stroke-width:5;stroke-linejoin:round}
-article{padding:.5em}
+article{order:1;padding:.5em}
 h2{margin:0;font-size:1.38em}
 p{font-size:1.06em;margin:.75em 0}
-#formula{background:var(--surface);border-left:3px solid var(--accent);padding:.7em;font:1.14em var(--font-mono);color:var(--accent)}
+#formula{white-space:pre-line;background:var(--surface);border-left:3px solid var(--accent);padding:.7em;font:1.14em var(--font-mono);color:var(--accent)}
 nav button{flex:1}
 button,select{color:inherit;background:var(--surface);font:inherit;border:1px solid var(--grid-major);padding:.5em .8em;border-radius:.25em;cursor:pointer}
 button:hover,button[aria-current=true]{color:var(--primary);border-color:currentColor}
@@ -24,11 +24,6 @@ output,#clock{color:var(--accent);font-family:var(--font-mono)}
 input{flex:1;min-width:0;accent-color:var(--primary);cursor:pointer}
 form{flex-wrap:wrap;border-top:1px solid var(--grid-major);padding-top:.8em}
 #feedback{color:var(--accent-2)}
-.film .interactive{display:none}
-.film nav button{border-radius:0}
-.film{font-size:1.55vw}
-.film #stage{height:62vh}
-.film main{height:98vh;grid-template-rows:auto 1fr auto}
 @media(max-width:850px){
 body:not(.film) section{display:flex;flex-direction:column;gap:.8em}
 body:not(.film) #stage{width:100%;height:60vw}
@@ -39,12 +34,18 @@ body:not(.film) h1{font-size:1.15em}
 body:not(.film) header b{display:none}
 body:not(.film) .tools{flex-wrap:wrap}
 }
+.film-title { display:none!important }
+.film .film-title { display:block!important }
+.film article { order:0 }
+/*FILM*/
 </style>
 <main>
+<div id="folio"><b></b><span></span><i></i></div>
 <header><b>數學實驗室</b><h1></h1><span id="clock"></span></header>
 <section>
+<article><div class="film-title"></div><h2></h2><p id="question"></p><div id="formula"></div><p id="notes"></p></article>
 <div id="stage"><svg viewBox="0 0 800 500" role="img" aria-label="數學動態圖解"></svg></div>
-<article><h2></h2><p id="question"></p><div id="formula"></div><p id="notes"></p></article>
+
 </section>
 <nav aria-label="推導步驟"></nav>
 <div class="tools interactive"><label for="param"></label><input id="param" type="range"><output id="value"></output><button id="reset">還原題目</button></div>

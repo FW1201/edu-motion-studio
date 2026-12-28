@@ -1,17 +1,24 @@
 // 物件與正交鏡頭由指定幀重新計算。感知時間和物理時間分開。
 const $ = selector => document.querySelector(selector);
+document.body.dataset.style=lesson.style;
+$('#folio b').textContent=lesson.subject+'　/　'+lesson.tag;
 const host = $('#stage'), pin = $('#pin'), svg = $('svg');
 const T = THREE, V = (x=0,y=0,z=0) => new T.Vector3(x,y,z);
 const rad = Math.PI/180, tau = 2*Math.PI;
 const clamp = (x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const ease = t => TK.ease('sine.inOut')(clamp(t));
 const mix = (a,b,t)=>a+(b-a)*t;
-const {scene,renderer,lights} = TK.stage(host,{transparent:true,keyColor:'ink',key:2.15,rim:1.3});
+const lightCard=lesson.style==='low-poly';
+const bright=lightCard?'surface':'ink';
+const {scene,renderer,lights} = TK.stage(host,{transparent:true,keyColor:bright,key:2.15,rim:1.3});
 host.prepend(renderer.domElement);
-lights.amb.color.copy(TK.color('ink'));
+lights.amb.color.copy(TK.color(bright));
 lights.amb.groundColor.copy(TK.color('ink-2'));
 const camera = new T.OrthographicCamera(-5,5,3.5,-3.5,.1,100);
 const palette = {warm:'accent-2', cool:'accent', gold:'primary', white:'ink', gray:'ink-2'};
+if (lesson.style==='blueprint') Object.assign(palette,{cool:'primary',gold:'accent'});
+if (lightCard) Object.assign(palette,{cool:'primary',warm:'accent',gold:'accent-2'});
+const cameraEase=TK.ease(lesson.camera_move.ease);
 const tone = name => TK.color(palette[name] || name);
 function material(name, opts={}) {
   return new T.MeshStandardMaterial({color:tone(name), roughness:.48, ...opts});
@@ -62,8 +69,6 @@ $('#subject').textContent=lesson.subject;
 $('#note').textContent=lesson.note;
 if (lesson.model?.kind==='open') {
   const s=lesson.model.source;
-  const split=lesson.title.indexOf('，')+1;
-  if (split) $('h1').replaceChildren(lesson.title.slice(0,split),document.createElement('br'),lesson.title.slice(split));
   const credits=$('#credits'), line=$('#credit-line');
   const link=(text,url)=>{
     const a=document.createElement('a');
@@ -79,6 +84,11 @@ if (lesson.model?.kind==='open') {
     s.license,s.license_url,s.changes].join(' | ');
 }
 const model=makeModel();
+if (lightCard) {
+  scene.traverse(obj=>{
+    if (obj.material?.isMeshStandardMaterial) obj.material.flatShading=true;
+  });
+}
 let frame=0, index=-2, yaw=0, pitch=0, raf=null, film=false;
 function project(point,label) {
   scene.userData.anchor=point.toArray();
@@ -88,7 +98,9 @@ function project(point,label) {
   pin.textContent=label;
   const [left,top]=lesson.pins[index];
   const u=w*left,v=h*top;
-  pin.style.left=u+'px'; pin.style.top=v+'px';
+  // Avoid resampling a fractional CSS transform on the label's bottom rule.
+  pin.style.left=Math.round(u-pin.offsetWidth/2)+'px';
+  pin.style.top=Math.round(v-pin.offsetHeight/2)+'px';
   const line=$('svg line'), dot=$('svg circle');
   for (const [key,val] of Object.entries({x1:x,y1:y,x2:u,y2:v})) line.setAttribute(key,val);
   dot.setAttribute('cx',x); dot.setAttribute('cy',y);
@@ -110,7 +122,9 @@ function seek(f) {
   }
   const value=film ? lesson.value : Number(slider.value);
   const result=model(t,value);
-  const move=ease(phase*1.5);
+  // End the move before the next cue. Science values still use the experiment clock.
+  const travel=Math.min(lesson.camera_move.seconds*fps,(end-cue.frame)*2/3);
+  const move=i<=0?0:cameraEase(clamp((frame-cue.frame)/travel));
   const az=(mix(prev.yaw,cue.yaw,move)+yaw)*rad;
   const el=clamp(mix(prev.pitch,cue.pitch,move)+pitch,-80,89.99)*rad;
   const center=result.center || V();
@@ -123,6 +137,8 @@ function seek(f) {
   $('#stats').textContent=result.stats;
   $('#reading').textContent=value+unit;
   $('#counter').textContent='FRAME '+String(frame).padStart(4,'0')+' / '+fps+' FPS';
+  $('#folio span').textContent=i<0?'全貌':'0'+(i+1)+' / 04';
+  $('#folio').style.setProperty('--progress',frame/(frames-1));
   $('#stamp').textContent=(frame/fps).toFixed(2)+' s';
   scrub.value=frame;
 }
@@ -193,6 +209,8 @@ window.__seek=seconds=>{
   stop(); yaw=pitch=0;
   if (!film) {
     film=true; document.body.classList.add('film');
+    const split={magnet:4,reaction:5,quake:4,contours:6,lungs:4}[lesson.topic];
+    if (split) $('h1').textContent=lesson.title.slice(0,split)+'\n'+lesson.title.slice(split);
     frame=seconds*fps; resize();
   } else seek(seconds*fps);
 };
