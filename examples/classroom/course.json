@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "從圖形找出不變量",
+  "chapters": [
+    {"title":"橢圓的兩條焦半徑", "objective":"按「動手試試」，拖動橢圓上的 P 點。兩條線段的和會改變嗎？", "lesson":"ellipse.html"},
+    {"title":"等高線與坡度", "objective":"按「動手試試」，改變等高距。這座山會變平嗎？", "lesson":"contours.html"}
+  ]
+}

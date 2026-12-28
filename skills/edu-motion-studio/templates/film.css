@@ -81,3 +81,72 @@
 .film[data-style="blueprint"] #stage text.measure { font-size:1.75rem; font-weight:bold }
 .film[data-style="blueprint"] #folio i { background:var(--accent) }
 .film #panel #stage { top:-4.6vh }
+
+/* A reference can move the diagram without changing the model's coordinate system. */
+.film { --edge:var(--inset,5vw) }
+@media (min-aspect-ratio: 3/4) {
+.film[data-focus="left"] section { grid-template-columns:63% 34% }
+.film[data-focus="left"] article { order:1 }
+.film[data-focus="right"] section { grid-template-columns:34% 63% }
+.film[data-focus="right"] article { order:0 }
+.film[data-focus="center"] section { grid-template-columns:1fr; grid-template-rows:1fr }
+.film[data-focus="center"] article { display:contents }
+.film[data-focus="center"] section :is(h1,.film-title,h2,p,#formula) { position:absolute; margin:0 }
+.film[data-focus="center"] section :is(h1,.film-title) {
+  top:10vh; left:0; font-size:2.6vw; white-space:normal }
+.film[data-focus="center"] h2 { top:11vh; right:0; font-size:1.9vw }
+.film[data-focus="center"] section :is(#panel,#stage) { width:100%; height:52vh; top:0 }
+.film[data-focus="center"] section #panel { width:72%; justify-self:center }
+.film[data-focus="center"] article p { bottom:13vh; left:0; width:48%; text-wrap:balance; font-size:1.38vw }
+.film[data-focus="center"] #notes { bottom:6.6vh; width:100% }
+.film[data-focus="center"] #formula { bottom:13vh; right:0; width:47%; font-size:1.46vw }
+.film[data-focus="center"] #note { bottom:6vh; font-size:1.1vw }
+.film[data-focus="center"] #stats { bottom:13vh; max-width:48% }
+.film[data-focus="center"] #credit-line { bottom:1vh }
+.film[data-focus="center"] #folio i { display:none }
+
+}
+
+/* Native 9:16 composition. Leave room for the feed buttons and the bottom overlay. */
+@media (max-aspect-ratio:3/4) {
+  .film main section,.film[data-focus] main section { display:block; inset:12vh 13vw 20vh 7vw }
+  .film main #folio { inset:8.5vh 13vw auto 7vw; font-size:2.7vw }
+  .film main #folio span { font-size:2.5vw }
+  .film main #folio i { display:none }
+  .film main section article { display:contents }
+  .film main section article :is(h1,.film-title) { position:absolute; top:0; margin:0;
+    font-size:4.9vw; white-space:normal }
+  .film main section :is(#panel,#stage),.film[data-focus] main section :is(#panel,#stage) {
+    position:absolute; width:100%; height:28vh; top:5vh }
+  .film main section #panel #stage { top:0 }
+  .film main section #stage text { font-size:1.7rem }
+  .film main section #stage text.measure { font-size:1.8rem }
+  .film main section #pin { font-size:2.5vw }
+  .film main section article :is(h2,p),.film main section article :is(#question,#notes,#formula,#note),.film main section #stats {
+    position:absolute; inset:auto; width:100%; margin:0; font-size:3.1vw; line-height:1.46 }
+  .film main section article h2 { top:35vh; font-size:4vw }
+  .film main section article :is(p,#question) { top:40vh }
+  .film main section article #formula { top:50vh; padding:.3em; font-size:3.3vw }
+  .film main section article #notes { top:59vh; font-size:2.85vw }
+  .film main section article #note { top:58vh; font-size:2.7vw }
+  .film main section #panel #stats { top:45vh; font-size:2.8vw; max-width:100% }
+  .film main #credit-line { bottom:18vh; left:7vw; font-size:2.5vw }
+}
+.practice { border-top:1px solid var(--grid-major); padding:.7em 0 }
+.practice [hidden],.film .practice,main[data-practice] form { display:none }
+.practice .answers { display:flex; flex-wrap:wrap; align-items:center; gap:.65em; margin:.5em 0 }
+.practice label,.practice input { font:inherit; padding:.4em; max-width:100% }
+.practice input:not([type=radio]) { border:1px solid var(--primary); background:var(--surface); color:var(--ink) }
+.practice [role=status] { margin-bottom:.6em; color:var(--primary) }
+.practice button { margin-right:.5em }
+main[data-practice] button:disabled { opacity:.55 }
+main[data-practice="ellipse"] #stage { cursor:crosshair; touch-action:none }
+/* Keep the diagram in view and hold the worked solution until reveal. */
+main[data-practice] article > :not(#credits) { display:none }
+main[data-practice] article:not(:has(#credits:not([hidden]))) { display:none }
+main[data-practice] #panel { margin-inline:auto }
+@media(min-width:851px) {
+  main[data-practice] section {display:flex;justify-content:center;flex-direction:column}
+  main[data-practice] section :is(#stage,#panel) {width:74vw}
+  main[data-practice] #panel #stage {width:100%}
+}

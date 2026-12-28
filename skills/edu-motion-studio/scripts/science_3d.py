@@ -1,5 +1,7 @@
 """把自然科模型、逐字稿與運鏡編譯為可離線播放的互動講義。"""
 import argparse
+import study
+import image_reference
 import json
 import math
 import sys
@@ -108,8 +110,8 @@ def compile_scene(topic, spec=None, timeline=None, vo=None, value=None, style=ST
     return dict(data, topic=topic, fps=fps, frames=frames, cues=cues, value=value)
 
 
-def css(style=STYLES[0]):
-    return tokens_css(dict(load_style(style), _local_fonts=True))
+def css(style=STYLES[0], reference=None):
+    return tokens_css(dict(image_reference.apply(load_style(style),reference), _local_fonts=True))
 
 
 def encode(data):
@@ -124,7 +126,8 @@ def render(scene, meshes=None):
     vendor = assets / 'vendor'
     html = read(TEMPLATE / 'stage.html')
     parts = {
-        'TOKENS': css(scene['style']),
+        'TOKENS': css(scene['style'],scene.get('reference')),
+        'PRACTICE': study.assets(scene),
         'FILM': read(TEMPLATE.parent/'film.css'),
         'THREE': '/*' + read(vendor/'three.LICENSE') + '*/\n' + read(vendor/'three.min.js'),
         'KIT': read(assets/'styles'/'three-kit.js'),
@@ -159,11 +162,12 @@ def main():
     cli.add_argument('--timeline', type=Path, help='字幕 timeline.json')
     cli.add_argument('--vo', type=Path, help='逐幕 .align.json 所在目錄')
     cli.add_argument('--report', type=Path, help='實際幀表、投影目標與視角 JSON')
+    study.arguments(cli)
     a = cli.parse_args()
     if (a.model or a.cache_dir) and a.topic != 'lungs':
         cli.error('--model、--cache-dir 僅適用於 lungs 單科')
     if a.gallery:
-        if not a.out or a.topic or a.list or a.style or a.value is not None or a.sync or a.timeline or a.vo or a.report:
+        if a.practice or a.questions or a.reference or a.borrow or not a.out or a.topic or a.list or a.style or a.value is not None or a.sync or a.timeline or a.vo or a.report:
             cli.error('總覽頁用法 --gallery -o lab.html')
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(gallery(), encoding='utf-8')
@@ -177,13 +181,14 @@ def main():
     if not a.topic or not a.out:
         cli.error('請指定題型與 -o 輸出位置，或使用 --list')
     try:
-        paths = [p.resolve() for p in [a.out, a.report, a.sync, a.timeline] if p]
+        paths = [p.resolve() for p in [a.out, a.report, a.sync, a.timeline, a.reference, a.questions] if p]
         if len(set(paths)) != len(paths):
             cli.error('輸入及輸出請分別指定不同檔案')
         if (a.timeline or a.vo) and not (a.sync and a.timeline and a.vo):
             cli.error('使用對時資料時需一併提供 --sync、--timeline、--vo')
         data = compile_scene(a.topic, json.loads(read(a.sync)) if a.sync else None,
                              json.loads(read(a.timeline)) if a.timeline else None, a.vo, a.value, a.style or STYLES[0])
+        study.configure(a,data)
         meshes = None
         if a.topic == 'lungs':
             model, meshes = resolve_lungs(a.model or 'auto', a.cache_dir)
@@ -201,7 +206,7 @@ def main():
             a.report.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
         print(a.out, data['title'], f"{data['frames']} 格 @ {data['fps']} fps",
               '、'.join(f"{c['title']} f{c['frame']}" for c in data['cues']))
-    except (OSError, KeyError, TypeError, ValueError) as error:
+    except (ImportError, OSError, KeyError, TypeError, ValueError) as error:
         cli.error(str(error))
 
 

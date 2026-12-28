@@ -89,6 +89,9 @@ input { accent-color:var(--accent); flex:1; min-width:0; margin:0; cursor:pointe
 'use strict';
 const lesson=/*DATA*/;
 /*MODEL*/
+if(lesson.reference?.layout) document.body.dataset.focus=lesson.reference.layout;
+if(lesson.reference?.spacing!=null) document.body.style.setProperty('--inset',(4+2*lesson.reference.spacing)+'vw');
 /*PLAYER*/
+/*PRACTICE*/
 </script>
 </html>

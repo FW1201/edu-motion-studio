@@ -14,6 +14,8 @@ from style_apply import load_style, tokens_css
 def illustrated(name, style, out):
     css = tokens_css(dict(load_style(style), _local_fonts=True))
     scripts = ''
+    if name == 'puppet':
+        scripts = '<script>'+(ROOT/'assets/styles/puppet.js').read_text(encoding='utf-8')+'</script>'
     if name == 'sketch':
         demo = HERE.parent / 'handdrawn-skill-demo'
         css += (demo/'fonts/fonts.css').read_text(encoding='utf-8').replace(

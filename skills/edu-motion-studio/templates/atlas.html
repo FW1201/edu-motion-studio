@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>探索地圖</title>
+<style>
+/*TOKENS*/
+* {box-sizing:border-box}
+body {margin:0;background:var(--bg);color:var(--ink);font:clamp(1rem,1.42vw,2rem)/1.7 var(--font-body)}
+main {display:grid;grid-template-columns:62% 34%;gap:4%;align-items:center;width:90%;margin:auto;min-height:100dvh}
+svg {width:100%;background:radial-gradient(var(--grid-major) 1px, transparent 1px) 0 0/1em 1em,var(--surface)}
+path {fill:none;stroke:var(--primary);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+path.land {fill:var(--primary-wash);stroke-width:2;stroke:var(--ink-2);fill-rule:evenodd}
+text {fill:var(--ink);font:2rem var(--font-mono)}
+circle {fill:var(--surface);stroke:var(--accent);stroke-width:5}
+g[role] {cursor:pointer}
+g[aria-current=true] circle,g:focus-visible circle {fill:var(--accent)}
+g[aria-current=true] text,g:focus-visible text {fill:var(--bg)}
+h1 {font:var(--w-display) 2em/1.3 var(--font-display);margin:.35em 0}
+h2,small {color:var(--accent)}
+p {margin:1em 0}
+footer {border-top:1px solid var(--grid-major);padding-top:.8em;color:var(--ink-2);font-size:.83em}
+button {background:var(--surface);border:1px solid var(--primary);color:var(--ink);font:inherit;cursor:pointer;padding:.35em .7em;margin:0 .4em .8em 0}
+button:disabled {opacity:.45}
+.film nav {display:none}
+@media (orientation:portrait){
+ main {display:block;padding:7vh 2vw 15vh}
+ .film main {padding:9vh 6vw 18vh 2vw}
+ h1 {font-size:1.5em}h2 {font-size:1.2em}
+}
+</style>
+<main><svg viewBox="0 0 960 640" aria-label="地圖各站"><text x="42" y="60">N ↑</text></svg>
+<article><small></small><h1></h1><div aria-live="polite"><h2></h2><p></p></div>
+<nav><button>上一站</button><button>下一站</button></nav><footer></footer></article></main>
+<script>
+(()=>{
+  const data=/*DATA*/, svg=document.querySelector('svg'), buttons=document.querySelectorAll('button');
+  const add=(tag,attrs,root=svg)=>{
+    const el=document.createElementNS(svg.namespaceURI,tag);
+    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+    root.append(el);return el;
+  };
+  const paths=data.paths.map(p=>add('path',{class:p.fill?'land':'water',d:p.d}));
+  const pins=data.stops.map(({name,xy},i)=>{
+    const g=add('g',{transform:'translate('+xy.join(' ')+')',role:'button',tabindex:0,'aria-label':name});
+    add('circle',{r:30},g);add('text',{'text-anchor':'middle',y:11},g).textContent=i+1;
+    g.onclick=()=>go(i);
+    g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();go(i);}};
+    return g;
+  });
+  let index=0;
+  document.title=document.querySelector('h1').textContent=data.title;
+  document.querySelector('footer').textContent=data.source+'　／　等距圓柱投影，北向上';
+  function go(i){
+    index=Math.max(0,Math.min(i,data.stops.length-1));
+    const stop=data.stops[index];
+    document.querySelector('small').textContent='地圖探索　'+(index+1)+' / '+pins.length;
+    document.querySelector('h2').textContent=stop.name;
+    document.querySelector('p').textContent=stop.text;
+    paths.forEach((p,k)=>p.style.display=data.paths[k].start<=index+1&&index+1<=data.paths[k].end?'':'none');
+    pins.forEach((p,k)=>p.setAttribute('aria-current',String(k===index)));
+    buttons[0].disabled=index===0;buttons[1].disabled=index===pins.length-1;
+  }
+  buttons[0].onclick=()=>go(index-1);buttons[1].onclick=()=>go(index+1);
+  window.__duration=pins.length*6;
+  window.__seek=t=>{document.body.classList.add('film');go(Math.floor(t/6));};
+  go(0);window.__ready=true;
+})();
+</script></html>

@@ -56,5 +56,8 @@ body:not(.film) .tools{flex-wrap:wrap}
 <script>
 'use strict';
 const lesson=/*DATA*/;
+if(lesson.reference?.layout) document.body.dataset.focus=lesson.reference.layout;
+if(lesson.reference?.spacing!=null) document.body.style.setProperty('--inset',(4+2*lesson.reference.spacing)+'vw');
 /*BOARD*/
+/*PRACTICE*/
 </script></html>

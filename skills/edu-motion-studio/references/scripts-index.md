@@ -4,6 +4,13 @@
 
 | 腳本 | 做什麼 | 產線步驟 | 需要 |
 |---|---|---|---|
+| `textbook.py` | 校訂 PDF 分章、題目與圖表索引 | ①② | PyMuPDF，可選 Tesseract |
+| `image_reference.py` | 量測參考圖，選借構圖、底色、留白 | ②-2 | Pillow、NumPy，可選 Tesseract |
+| `vox_collage.py` | `vox-paper` 兩鏡拼貼、紅圈錨定與署名 | ②⑤ | Pillow |
+| `study.py` | 數學與自然科的內部題庫模組 | ⑤ | 由單課腳本呼叫 |
+| `course.py` | 章節、捲動閱讀、進度、SCORM 1.2 | ⑧ | Python |
+| `explore_map.py` | 指定圖徵、站點與資料來源的離線地圖 | ⑤ | Python |
+| `lesson_review.mjs` | 抽格、疊影、停留與出界檢查 | ⑤⑦ | Playwright Chromium 或 Firefox |
 | `doctor.py` | 環境檢查，缺什麼印出安裝指令 | ① | Python |
 | `science_3d.py` | 生成自然科單檔講義、逐字對時與幀表 | ②⑤ | Python、WebGL 瀏覽器 |
 | `science_check.mjs` | 核對切點、投影、互動、離線與重播 | ⑤⑦ | Node 22+、Playwright Chromium |

@@ -37,6 +37,13 @@ v2 以前（commit `b6c1241` 之前）的版本以 MIT 發布，已取得那些�
 
 原始模型按需下載。開放模型版講義與 `examples/science-3d/lungs-hubmap.png` 選取肺段和氣道、重設比例及材質，另以程式加入呼吸形變、橫膈和氣流示意。轉載請保留原作署名與授權。
 
+## 課堂與動態拼貼設計參考
+
+- [DozenTwelve/Papermorph，參考版本 f1fb0c7](https://github.com/DozenTwelve/Papermorph/tree/f1fb0c74c6de7851170e971033db18fed3a95fcc)，[MIT](https://github.com/DozenTwelve/Papermorph/blob/f1fb0c74c6de7851170e971033db18fed3a95fcc/LICENSE)，Copyright (c) 2026 TedKaczynski。參考其教材拆解、分層視覺分析、可操作章節、角色動作與逐格驗收思路。本專案依原有風格卡和時間軸重新實作，未內附該專案的引擎或教材。
+- 使用者提供之 Advibly Vox Explainer 設計文件（SKILL、beat-layer、prompt-guide、motion-collage、models-and-gotchas）。採用故事節奏、全景與局部配對、印刷層次與穩定性檢查的設計概念。新撰本機模板與示例，未收錄原文件或接入其平台。
+- 選用 PDF 解析依賴 [PyMuPDF](https://pymupdf.readthedocs.io/en/latest/about.html)（AGPL 或商業授權）。圖像量測使用 [Pillow](https://python-pillow.org/) 與 [NumPy](https://numpy.org/)，選用 [Tesseract](https://github.com/tesseract-ocr/tesseract) 做本機 OCR。上述依賴由使用者按需另行安裝。
+- `examples/vox/` 為本專案自製合成地形。`examples/classroom/` 使用原創兩頁教材、虛構地圖和本專案手寫樣張。教科書、參考照片或題庫的使用權由各自權利人保留。
+
 ## 其他第三方
 
 | 項目 | 授權 | 位置 |

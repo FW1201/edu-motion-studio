@@ -1,0 +1,194 @@
+{
+  "style": "vox-paper",
+  "theme": "field",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "delivery_promise": "teacher_explainer",
+  "hero_elements": [
+    "山脊等高線圖"
+  ],
+  "scenes": [
+    {
+      "id": "locate",
+      "role": "引起動機",
+      "task": "問題→解答",
+      "title": "哪一側\n比較陡？",
+      "duration_sec": 9,
+      "narration": "同一張等高線圖上，哪一側比較陡？先看西坡，這裡的線擠得很近。",
+      "shot": "全景到特寫",
+      "camera": "紙片視差，推近西坡",
+      "composition": "左題右圖",
+      "visual_intent": "讓學生沿西側山坡找最密的一束線",
+      "key_motion": "底紙與地圖分批落下，紅圈沿等高線密集處畫出",
+      "native_move": "紅筆圈起",
+      "check_times": [
+        2.5,
+        7
+      ],
+      "collage": {
+        "label": "地圖判讀",
+        "detail": "西坡的線\n靠得更近",
+        "image": "ridge.png",
+        "source": "自製示意圖 · 等高距 50 m",
+        "alt": "北朝上的山脊地形圖，左側西坡比右側東坡的等高線密集。",
+        "focus": [
+          0.22,
+          0.44
+        ],
+        "cut": 4.5,
+        "moves": [
+          "parallax",
+          "push_in"
+        ],
+        "effect": "assemble"
+      },
+      "hero_state": "地圖在右側展開，紅圈放大西坡",
+      "transition_out": "切換視點：從西坡看另一邊",
+      "signature": "紅筆圈起",
+      "on_screen": [
+        {
+          "text": "哪一側\n比較陡？",
+          "kind": "title",
+          "in": 0,
+          "out": 4.5
+        },
+        {
+          "text": "西坡的線\n靠得更近",
+          "kind": "label",
+          "in": 4.5,
+          "out": 9
+        }
+      ],
+      "sfx": [],
+      "assets": [
+        {
+          "file": "ridge.png",
+          "source": "自製合成地形，見 relief.py"
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "role": "建立概念",
+      "task": "因果",
+      "title": "相同高差\n走多遠？",
+      "duration_sec": 9,
+      "narration": "每跨過一個等高距，高度都差五十公尺。東坡的線較疏，升高五十公尺要走更長的水平距離。",
+      "shot": "中景到特寫",
+      "camera": "沿山脊橫移，再放大東坡",
+      "composition": "右題左圖",
+      "visual_intent": "比較同圖左右兩個坡面的水平間距",
+      "key_motion": "圖紙移向東側，紅圈定位較疏的等高線",
+      "native_move": "推近截圖",
+      "check_times": [
+        11,
+        16
+      ],
+      "collage": {
+        "label": "比較距離",
+        "detail": "東坡較緩\n線距較寬",
+        "image": "ridge.png",
+        "source": "自製示意圖 · 等高距 50 m",
+        "alt": "東坡的相鄰等高線水平間距較寬。",
+        "focus": [
+          0.79,
+          0.56
+        ],
+        "cut": 4.5,
+        "moves": [
+          "pan",
+          "element"
+        ]
+      },
+      "hero_state": "同一張地圖移至左側，比較東坡",
+      "transition_out": "全圖對照：回到原來位置",
+      "signature": "推近截圖",
+      "on_screen": [
+        {
+          "text": "相同高差\n走多遠？",
+          "kind": "title",
+          "in": 0,
+          "out": 4.5
+        },
+        {
+          "text": "東坡較緩\n線距較寬",
+          "kind": "label",
+          "in": 4.5,
+          "out": 9
+        }
+      ],
+      "sfx": [],
+      "assets": [
+        {
+          "file": "ridge.png",
+          "source": "自製合成地形，見 relief.py"
+        }
+      ]
+    },
+    {
+      "id": "resolve",
+      "role": "歸納",
+      "task": "比較",
+      "title": "比例尺和\n等高距相同",
+      "duration_sec": 9,
+      "narration": "比較之前，先確認比例尺與等高距都相同。這時線距愈小，就表示坡度愈陡。",
+      "shot": "遠景到特寫",
+      "camera": "拉遠看全圖，結論定格",
+      "composition": "左題右圖",
+      "visual_intent": "帶著兩個前提再回到最初的問題",
+      "key_motion": "拉遠重看全圖，定格圈出西坡，標記結論",
+      "native_move": "螢光筆劃過",
+      "check_times": [
+        20,
+        25
+      ],
+      "collage": {
+        "label": "判讀條件",
+        "detail": "線距愈小\n坡度愈陡",
+        "image": "ridge.png",
+        "source": "自製示意圖 · 等高距 50 m",
+        "alt": "在比例尺與等高距相同的前提下，西坡較陡。",
+        "focus": [
+          0.22,
+          0.44
+        ],
+        "cut": 4.5,
+        "moves": [
+          "pull_out",
+          "static"
+        ]
+      },
+      "hero_state": "回到全圖和西坡",
+      "transition_out": "定格",
+      "signature": "螢光筆劃過",
+      "on_screen": [
+        {
+          "text": "比例尺和\n等高距相同",
+          "kind": "title",
+          "in": 0,
+          "out": 4.5
+        },
+        {
+          "text": "線距愈小\n坡度愈陡",
+          "kind": "label",
+          "in": 4.5,
+          "out": 9
+        }
+      ],
+      "sfx": [],
+      "assets": [
+        {
+          "file": "ridge.png",
+          "source": "自製合成地形，見 relief.py"
+        }
+      ]
+    }
+  ],
+  "taste_profile": {
+    "design_read": "同一張圖讀出坡度，明暗只輔助定位",
+    "visual_variance": 5,
+    "motion_intensity": 4,
+    "information_density": 3
+  }
+}

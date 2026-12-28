@@ -30,7 +30,7 @@ HyperFrames、GSAP、D3、p5.js、Three.js 只是分別幫你管理其中幾步�
 一支影片可以混搭：主線用 Animated Diagram，關鍵處插一段 Data Storytelling 或 3D。混搭很常見——漂亮的互動教材多半是 HTML＋CSS＋SVG＋Canvas 的組合，而不是某個神祕引擎。
 
 ### 視覺風格（和流派正交，可任意搭配）
-流派決定「用什麼技術講」，視覺風格決定「長什麼樣子」。風格不要用形容詞指定，一律從 `style-library.md` 的 11 張**風格卡**選（或自訂一張），用 `scripts/style_apply.py` 套成 tokens，見 `style-system.md`。常見搭配：
+流派決定「用什麼技術講」，視覺風格決定「長什麼樣子」。風格不要用形容詞指定，一律從 [目前的風格卡目錄](style-library.md)選（或自訂一張），用 `scripts/style_apply.py` 套成 tokens，見 `style-system.md`。常見搭配：
 
 | 流派 | 常搭的風格卡 |
 |---|---|

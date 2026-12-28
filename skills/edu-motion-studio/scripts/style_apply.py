@@ -469,7 +469,15 @@ def scene_html(s, smp):
                   '<div class="src">來源：example.com</div></div>'
                   f'<div class="{card_cls}" style="margin-left:120px;padding:24px 32px">{diagram(s, smp, 620, 300)}</div></div>')
     lay = s.get('board', 'split')
-    if lay == 'iso':
+    ref = s.get('reference',{}).get('layout')
+    if ref == 'center':
+        lay = 'center'
+    if ref in ('left','right'):
+        label = f'<div style="display:flex;flex-direction:column;gap:36px">{kicker}{title}{body}</div>'
+        parts = (visual+label) if ref=='left' else (label+visual)
+        cols = '6fr 5fr' if ref=='left' else '5fr 6fr'
+        inner = f'<div class="safe" style="display:grid;align-items:center;grid-template-columns:{cols};gap:60px">{parts}</div>'
+    elif lay == 'iso':
         inner = (f'<div class="safe" style="display:grid;grid-template-columns:5fr 6fr;gap:24px;align-items:center">'
                  f'<div style="display:flex;flex-direction:column;gap:32px">{kicker}{title}{body}</div>'
                  f'<div>{iso_diagram(smp)}</div></div>')
@@ -587,6 +595,8 @@ def main():
     ap.add_argument('--list', action='store_true')
     ap.add_argument('--three', action='store_true', help='附上 three.min.js 與 three-kit.js（3D 風格卡會自動附上）')
     ap.add_argument('--local-fonts', action='store_true', help='不寫 Google Fonts @import；改用 font_subset.py 產生的本機字型（正式渲染用）')
+    import image_reference
+    image_reference.arguments(ap)
     a = ap.parse_args()
     if a.list or not a.style:
         for f in sorted(os.listdir(STYLES)):
@@ -603,6 +613,12 @@ def main():
     if a.type_from:
         o = load_style(a.type_from)
         s['type'] = o['type']; s['mixed_from'] = s.get('mixed_from', []) + [f'type←{o["id"]}']
+    try:
+        config = {}
+        image_reference.select(a,config)
+        s = image_reference.apply(s,config.get('reference'))
+    except (ImportError, OSError, ValueError) as exc:
+        ap.error(str(exc))
     for kv in a.set:
         k, _, val = kv.partition('=')
         set_path(s, k, val)
@@ -623,6 +639,8 @@ def main():
             shutil.copy(os.path.join(STYLES, extra_js), os.path.join(a.out, extra_js))
     shutil.copy(os.path.join(STYLES, 'sample-photo.jpg'), os.path.join(a.out, 'sample-photo.jpg'))
     open(os.path.join(a.out, 'board.html'), 'w', encoding='utf-8').write(board_html(s, smp))
+    if s['id'] in ('puppet-shadow','picture-book'):
+        shutil.copy(os.path.join(STYLES, 'puppet.js'), a.out)
     extra = ''
     if s.get('engine') == 'three' or a.three:  # 3D 風格：附上 three.js 與 three-kit.js
         shutil.copy(os.path.join(STYLES, '..', 'vendor', 'three.min.js'), os.path.join(a.out, 'three.min.js'))

@@ -39,3 +39,7 @@
 | 人物一動就跑到畫面角落 | GSAP 動的 `<g>` 同時有 transform 屬性 | 外層 g 定位、內層 g 給 GSAP |
 | 手臂繞錯點旋轉 | 用了 px 的 transformOrigin | 關節用 attr rotate＋data-p 軸心；縮放用 svgOrigin |
 | 不同幕的紋樣互相覆蓋 | pattern／filter id 重複 | id 用 § 前綴，建置時替換 |
+
+## 關節與發音
+
+`style_apply.py puppet-shadow` 或 `picture-book` 會附 `puppet.js`。在場景載入後，用 `PaperActor.attach(pivot,grip,angle,target)` 讓紙偶抓握點落在道具座標，角度用度。`blink(t,times)` 給眼睛開度，`stride(t,length,height)` 以步相輸出髖與雙腳位置。`mouth(t,[[0.1,0.3,"open"]])` 只讀已核對的時間區間，靜音閉口。所有姿態用當前時間重算。接觸與眨眼可看儲存庫 `examples/showcase/puppet.html`。

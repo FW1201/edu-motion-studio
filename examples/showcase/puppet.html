@@ -109,7 +109,7 @@ text { font-family:var(--font-display); font-weight:var(--w-display); text-ancho
     <path class="red" d="M1149 348 Q1090 309 1090 265 Q1137 314 1190 307 Q1288 304 1297 412 L1257 459 Q1192 441 1171 381 L1120 384Z"/>
     <path d="M1152 352 L1196 328 Q1269 311 1286 407 Q1218 379 1152 352Z" class="lit" stroke-width="4"/>
     <circle cx="1231" cy="362" r="24" class="gold"/>
-    <circle cx="1237" cy="365" r="12"/><circle cx="1230" cy="357" r="4" class="lit" stroke="none"/>
+    <g id="eye"><circle cx="1237" cy="365" r="12"/><circle cx="1230" cy="357" r="4" class="lit" stroke="none"/></g>
     <path d="M1199 386 L1250 430 M1205 406 L1222 427" class="cut"/>
   </g>
 </g>
@@ -134,6 +134,7 @@ text { font-family:var(--font-display); font-weight:var(--w-display); text-ancho
 <path fill="url(#key)" d="M0 0 H1920 V36 H0 Z M0 1044 H1920 V1080 H0 Z"/>
 <path fill="url(#key)" transform="rotate(90)" d="M0 -36 H1080 V0 H0 Z M0 -1920 H1080 V-1884 H0 Z"/>
 </svg>
+<!--LIBS-->
 <script>
 function repeat(id,count,draw){
   document.getElementById(id).innerHTML=Array.from({length:count},(_,i)=>draw(i)).join('');
@@ -152,8 +153,14 @@ repeat('willows',9,i=>{
 window.__duration=7;
 window.__seek=t=>{
   const p=Math.sin(Math.PI*Math.min(1,t/4)/2);
-  document.querySelector('#wing').setAttribute('transform',`translate(990 490) rotate(${(p-1)*14})`);
-  document.querySelector('#head').setAttribute('transform',`rotate(${(p-1)*23} 1194 358)`);
+  const pull=t<=4?0:Math.sin(2*Math.PI*(t-4))*Math.sin(Math.PI*Math.min(1,(t-4)/3));
+  const eye=PaperActor.blink(t,[1.1,3.2,4.8,6.4]);
+  document.querySelector('#eye').setAttribute('transform',`translate(0 365) scale(1 ${eye}) translate(0 -365)`);
+  document.querySelector('#wing').setAttribute('transform',`translate(990 490) rotate(${(p-1)*14+pull*9})`);
+  // During the tug the hinge translates a little while the tip stays caught between the shells.
+  document.querySelector('#head').setAttribute('transform',t<=4
+    ?`rotate(${(p-1)*23} 1194 358)`
+    :PaperActor.attach([1194,358],[1540,809],pull*1.8,[1540,809]));
   document.querySelector('#topShell').setAttribute('transform',`rotate(${2+20*(1-p)})`);
 };
 window.__seek(4);

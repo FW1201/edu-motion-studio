@@ -1,5 +1,7 @@
 """Blender background worker for render_seek.mjs. Only accepts mesh data on stdin."""
 import base64
+import hashlib
+import os
 import json
 from pathlib import Path
 import sys
@@ -146,11 +148,34 @@ def render(scene, frame, output):
 
 def main():
     scene = setup(int(sys.argv[-2]), sys.argv[-1])
+    cache = os.environ.get('EDU_CYCLES_CACHE')
+    if cache:
+        cache = Path(cache)
+        cache.mkdir(parents=True, exist_ok=True)
+        fingerprint = hashlib.sha256(Path(__file__).read_bytes())
+        fingerprint.update(repr((sys.argv[-2:], bpy.app.version, bpy.app.build_hash,
+                                 scene.cycles.use_denoising)).encode())
     with tempfile.TemporaryDirectory(prefix='edu-cycles-') as tmp:
         output = Path(tmp) / 'pass.png'
         for line in sys.stdin:
-            render(scene, json.loads(line), output)
-            print('\nEDU_PNG:' + base64.b64encode(output.read_bytes()).decode('ascii'), flush=True)
+            png = None
+            if cache:
+                digest = fingerprint.copy()
+                digest.update(line.encode())
+                entry = cache / (digest.hexdigest()+'.bin')
+                if entry.is_file():
+                    record = entry.read_bytes()
+                    if len(record)>32 and hashlib.sha256(record[32:]).digest()==record[:32]:
+                        png = record[32:]
+                        print('EDU_CACHE_HIT', flush=True)
+            if not png:
+                render(scene, json.loads(line), output)
+                png = output.read_bytes()
+                if cache:
+                    with tempfile.NamedTemporaryFile(dir=cache, delete=False) as f:
+                        f.write(hashlib.sha256(png).digest()+png)
+                    Path(f.name).replace(entry)
+            print('\nEDU_PNG:' + base64.b64encode(png).decode('ascii'), flush=True)
 
 
 if __name__ == '__main__':

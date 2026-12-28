@@ -11,6 +11,59 @@
 
 [自然科 3D 與 Blender 比較](#自然科-3d-實驗與動畫錨定) · [數學動畫與互動解題](#數學動畫與互動解題)
 
+## 從教科書、參考圖到可操作的課
+
+可以直接交代教學目標與參考範圍。
+
+> 用這本地理課本第 2 章教國二學生看坡度。先找出定義、圖例和常見誤解。參考我附的圖，只借構圖和留白。開頭用 Vox 剪報放大證據，中段讓學生改變 3D 山體的等高距，再問地形有沒有改變。保留原有的畫面設計和來源標示。
+
+| 你給的材料 | 技能會做什麼 | 你可以檢查什麼 |
+|---|---|---|
+| 課本 PDF、掃描講義 | 依目錄、指定章節或頁碼讀取，列出定義、圖表、算式和練習，先核對原頁 | 逐章 `lesson-brief.md`、頁碼與圖框、`facts.md` 和課程草案 |
+| 喜歡的參考圖 | 估計主體位置、留白、色群，挑選要借用的部分，回到原風格卡試排 | 原圖分析、採用理由、同一題的三種構圖。預設只借構圖 |
+| 課堂互動 | 五種數學、五種自然科講義可插入練習，提供提示、解說和跨章續讀 | 單檔 HTML、捲動閱讀或 SCORM 1.2 單一 SCO。地理可另做分站探索 |
+| 已核准展示的證據圖 | 用原來的 `vox-paper` 分開處理主圖、紙材、標題、圈註和來源 | 全景與局部特寫、橫直版、可拖曳重播的網頁和影片 |
+
+[教科書與參考圖操作](skills/edu-motion-studio/references/textbook-design.md) · [練習、地圖與 LMS](skills/edu-motion-studio/references/classroom.md) · [兩章示範課與題庫](examples/classroom/) · [Vox 分鏡範例](examples/vox/)
+
+### 快速試做
+
+從儲存庫根目錄執行以下指令。數學與科學示範使用自製兩頁 PDF，視覺參考取自本專案的手寫樣張。示範已預先核對兩章與各範本的對應。新教材仍須核對題目、條件和習題答案。
+
+```bash
+python -m pip install numpy sympy "PyMuPDF>=1.25,<2" "Pillow>=11,<13"
+python examples/classroom/build.py out/mini-course
+python skills/edu-motion-studio/scripts/vox_collage.py examples/vox/storyboard.json -o out/vox.html
+```
+
+用瀏覽器開啟 `out/mini-course/study.html`、`out/mini-course/map.html` 或 `out/vox.html`。3D 需要 WebGL。`study-scorm.zip` 用於學習平台測試。請用新目錄重新建置。只用原有功能時，毋須安裝 PDF 或圖像套件。
+
+### 換成自己的教材和參考圖
+
+```bash
+python skills/edu-motion-studio/scripts/textbook.py book.pdf --list
+python skills/edu-motion-studio/scripts/textbook.py book.pdf --only ch02 -o work/book
+python skills/edu-motion-studio/scripts/image_reference.py reference.png -o work/pic
+python skills/edu-motion-studio/scripts/science_3d.py contours --style cinematic-3d --reference work/pic/profile.json --borrow layout,spacing --practice -o out/terrain.html
+```
+
+沒有目錄可用 `--pages 2-6` 或手訂 `--sections`。掃描頁可選裝本機 Tesseract 和對應語言包，加 `--ocr chi_tra+eng`。`--borrow` 可選 `layout`、`spacing`、`palette`，色調只影響底色與表面。用於分析的圖和整本教材都留在備課區。要直接展示原圖，另核對授權後指定素材。OCR、題型及視覺重量都是估計值，請對照原圖。
+
+### Vox 動態拼貼
+
+[![Vox 紙上地理，哪一側比較陡？](examples/vox/preview.png)](examples/vox/)
+
+同一份分鏡可比較 `field` 的地理手帳、`press` 的印刷版面和 `archive` 的檔案剪報。全景先看問題，特寫放大同一張圖的指定位置。支援紙片組裝、前後景視差、落地輕震與碎紙散開。署名與教學文字獨立排字，原圖不套濾鏡。這條路線在本機運作，不需綁定廣告平台。[查看 Vox 編排規則與參數](skills/edu-motion-studio/references/vox-style.md)
+
+```bash
+npm ci --prefix skills/edu-motion-studio/scripts
+npx --prefix skills/edu-motion-studio/scripts playwright install chromium
+node skills/edu-motion-studio/scripts/lesson_review.mjs out/vox.html out/qa --portrait --step 1
+node skills/edu-motion-studio/scripts/render_seek.mjs out/vox.html out/vox.mp4 --size 720x1280 --fps 24
+```
+
+影片需 ffmpeg 和繁體中文字型。此例只示範動效，旁白稿在分鏡檔。要配音請沿用工作室對時與混音流程。抽查圖、疊影與 `review.json` 可用來找出越界、疑似重疊及停留區段。
+
 ## 四種實際畫面
 
 | 手寫解說 • 光合作用 | 3D 建模 • 等高線 |
@@ -311,14 +364,14 @@ cp -r edu-motion-studio/skills/edu-motion-studio ~/.claude/skills/
 ## 開發與測試
 
 ```bash
-python3 -m pip install pytest numpy sympy
+python3 -m pip install pytest numpy sympy "PyMuPDF>=1.25,<2" "Pillow>=11,<13"
 ```
 
 ```bash
 python3 -m pytest tests -v
 ```
 
-渲染測試另外需要 `npm ci --prefix skills/edu-motion-studio/scripts` 與 `npm ci --prefix examples/handdrawn-skill-demo`。GitHub Actions 在每個 PR 自動跑全部測試（`.github/workflows/ci.yml`）。
+渲染測試另外需要 `npm ci --prefix skills/edu-motion-studio/scripts` 與 `npm ci --prefix examples/handdrawn-skill-demo`。要做跨瀏覽器檢查請安裝 `npx --prefix skills/edu-motion-studio/scripts playwright install chromium firefox`。GitHub Actions 在每個 PR 自動跑全部測試（`.github/workflows/ci.yml`）。
 
 ## 路線圖
 
@@ -345,6 +398,8 @@ python3 -m pytest tests -v
 - 中文筆順資料 [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)（Make Me a Hanzi，字形取自文鼎 AR PL KaitiM），[Arphic Public License](skills/edu-motion-studio/vendor/hanzi/ARPHICPL.TXT)；`SK.write` 用它照筆順寫字。
 
 以上皆調整為臺灣教學影片情境。
+
+感謝 [DozenTwelve/Papermorph](https://github.com/DozenTwelve/Papermorph) 的教材結構、互動學習和動態驗收設計啟發。Vox 進階編排參考使用者提供的 Vox Explainer 工作流程。採用範圍見 [NOTICE](NOTICE.md)。
 
 ## License
 

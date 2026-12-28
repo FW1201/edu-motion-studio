@@ -177,6 +177,7 @@ play.onclick=()=>{
   function tick(now) {
     start ??=now;
     const f=base+Math.floor((now-start)*fps/1000);
+    if(window.__study?.tick(frame,f))return;
     seek(f);
     if (f>=frames-1) stop();
     else raf=requestAnimationFrame(tick);
@@ -185,7 +186,7 @@ play.onclick=()=>{
   raf=requestAnimationFrame(tick);
 };
 document.addEventListener('keydown',e=>{
-  if(film || e.target.matches('input') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(film || window.__study?.active || e.target.matches('input') || e.ctrlKey || e.metaKey || e.altKey) return;
   if(e.key==='ArrowLeft' || e.key==='ArrowRight') {
     e.preventDefault();
     go(frame+(e.key==='ArrowRight'?1:-1));
@@ -193,10 +194,11 @@ document.addEventListener('keydown',e=>{
   if(e.key===' ' && !e.target.matches('button')) {e.preventDefault();play.click();}
 });
 host.onpointerdown=e=>{
+  if(window.__study?.active||film)return;
   stop(); host.setPointerCapture(e.pointerId);
   const x=e.clientX,y=e.clientY,a=yaw,b=pitch;
   host.onpointermove=m=>{
-    if (!host.hasPointerCapture(m.pointerId)) return;
+    if (window.__study?.active || film || !host.hasPointerCapture(m.pointerId)) return;
     yaw=a+180*(m.clientX-x)/host.clientWidth;
     pitch=b+90*(m.clientY-y)/host.clientHeight;
     seek(frame);
@@ -210,7 +212,7 @@ window.__seek=seconds=>{
   if (!film) {
     film=true; document.body.classList.add('film');
     const split={magnet:4,reaction:5,quake:4,contours:6,lungs:4}[lesson.topic];
-    if (split) $('h1').textContent=lesson.title.slice(0,split)+'\n'+lesson.title.slice(split);
+    if (split) $('h1').textContent=(lesson.reference?.layout==='center'||innerWidth<innerHeight)?lesson.title:lesson.title.slice(0,split)+'\n'+lesson.title.slice(split);
     frame=seconds*fps; resize();
   } else seek(seconds*fps);
 };

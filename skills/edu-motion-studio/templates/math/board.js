@@ -5,7 +5,7 @@ document.body.dataset.style=lesson.style;
 $('#folio b').textContent={ellipse:'解析幾何',pyramid:'空間幾何',sequence:'數列與級數',
   quadratic:'二次函數',derivative:'微積分'}[topic];
 const split={ellipse:3,pyramid:5,derivative:3,quadratic:3,sequence:5}[topic];
-$('.film-title').textContent=lesson.title.slice(0,split)+'\n'+lesson.title.slice(split);
+$('.film-title').textContent=(lesson.reference?.layout==='center'||innerWidth<innerHeight)?lesson.title:lesson.title.slice(0,split)+'\n'+lesson.title.slice(split);
 const last=fps*duration-1;
 const ink='var(--ink)', dim='var(--ink-2)', grid='var(--grid-major)';
 const blue='var(--primary)', gold='var(--accent)', green='var(--accent-2)';
@@ -54,7 +54,9 @@ function ellipse(n,t){
     dot(p,color);text([p[0],278],tag,color);
   }
   if(t<2)return;
-  const P=point(.7+Math.PI*2*ease((t-2)/2));
+  const angle=.7+Math.PI*2*ease((t-2)/2);
+  if(window.__study?.active)$('#stage').dataset.current=angle;
+  const P=point(film||!window.__study?.active?angle:Number($('#stage').dataset.angle??angle));
   el('polygon',{points:[A,P,B].map(v=>v.join(',')).join(' '),fill:'var(--primary-wash)',opacity:.26});
   path([A,P],green,4);path([P,B],gold,4);dot(P,ink,8);
   const dy=P[1]<=232?-15:26;
@@ -65,6 +67,7 @@ function ellipse(n,t){
   path([[120,495],[divider,495]],green,6);path([[divider,495],[680,495]],gold,6);
   path([[divider,484],[divider,500]],ink,2);
   const measure=el('text',{x:400,y:469,'text-anchor':'middle',class:'measure'});
+  if(!film && window.__study?.active)measure.setAttribute('visibility','hidden');
   for(const [value,color] of [[dist(A).toFixed(2),green],[' + ',ink],[dist(B).toFixed(2),gold],[' = '+2*n,ink]]){
     const part=el('tspan',{fill:color});
     part.textContent=value;measure.append(part);
@@ -212,13 +215,16 @@ play.onclick=()=>{
   const base=frame===last?0:frame;
   let start;
   function tick(ts){
-    start??=ts;seek(base+(ts-start)*fps/1000);
+    start??=ts;
+    const f=Math.floor(base+(ts-start)*fps/1000);
+    if(window.__study?.tick(frame,f))return;
+    seek(window.__study?f:base+(ts-start)*fps/1000);
     if(frame===last)stop();else raf=requestAnimationFrame(tick);
   }
   play.textContent='暫停';raf=requestAnimationFrame(tick);
 };
 document.addEventListener('keydown',e=>{
-  if(film||e.target.matches('input,select'))return;
+  if(film||window.__study?.active||e.target.matches('input,select'))return;
   if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();go(frame+(e.key==='ArrowRight'?1:-1));}
 });
 window.__fps=fps;

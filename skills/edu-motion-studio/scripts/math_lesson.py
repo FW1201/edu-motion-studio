@@ -4,6 +4,9 @@ import json
 from pathlib import Path
 from random import Random
 import sympy as sp
+
+import image_reference
+import study
 from style_apply import load_style, tokens_css
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -113,7 +116,7 @@ def build(spec):
 
 
 def render(data):
-    style = dict(load_style(data['style']), _local_fonts=True)
+    style = dict(image_reference.apply(load_style(data['style']), data.get('reference')), _local_fonts=True)
     html = (TEMPLATES/'lesson.html').read_text(encoding='utf-8')
     vendor = ROOT/'assets/vendor'
     three = ''
@@ -121,8 +124,8 @@ def render(data):
         three = '/*'+(vendor/'three.LICENSE').read_text(encoding='utf-8')+'*/\n'+(vendor/'three.min.js').read_text(encoding='utf-8')
     for name, text in [('TOKENS',tokens_css(style)),
                        ('FILM',(TEMPLATES.parent/'film.css').read_text(encoding='utf-8')),
-                       ('DATA',json.dumps(data,ensure_ascii=False).replace('<',r'\u003c')),
-                       ('THREE',three),('BOARD',(TEMPLATES/'board.js').read_text(encoding='utf-8'))]:
+                       ('PRACTICE',study.assets(data)),('THREE',three),('BOARD',(TEMPLATES/'board.js').read_text(encoding='utf-8')),
+                       ('DATA',json.dumps(data,ensure_ascii=False).replace('<',r'\u003c'))]:
         html = html.replace('/*'+name+'*/',text)
     return html
 
@@ -136,6 +139,7 @@ def main():
     p.add_argument('--style',choices=STYLES)
     p.add_argument('-o','--out',type=Path)
     p.add_argument('--report',type=Path)
+    study.arguments(p)
     a = p.parse_args()
     if a.list:
         for k,(title,label,key,l,h,n,other,lo,hi,c) in TOPICS.items():
@@ -145,7 +149,7 @@ def main():
         p.error('指定一個題型或 JSON 檔及 -o')
     try:
         src = Path(a.input) if a.input and a.input not in TOPICS else None
-        paths = [x.resolve() for x in (src,a.out,a.report) if x]
+        paths = [x.resolve() for x in (src,a.out,a.report,a.reference,a.questions) if x]
         if len(paths)!=len(set(paths)):
             raise ValueError('輸入及輸出不可共用檔案')
         spec = json.loads(src.read_text(encoding='utf-8')) if src else dict(topic=a.topic or a.input)
@@ -153,12 +157,13 @@ def main():
             if getattr(a,k) is not None:
                 spec[k] = getattr(a,k)
         data = build(spec)
+        study.configure(a,data)
         for dest,text in [(a.out,render(data)), (a.report,json.dumps(data,ensure_ascii=False,indent=2)+'\n')]:
             if dest:
                 dest.parent.mkdir(exist_ok=True,parents=True)
                 dest.write_text(text,encoding='utf-8')
         print(a.out, data['title'], data['params'])
-    except (ValueError,OSError,TypeError) as err:
+    except (ImportError,ValueError,OSError,TypeError) as err:
         p.error(str(err))
 
 

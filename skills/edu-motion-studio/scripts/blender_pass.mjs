@@ -83,6 +83,7 @@ export async function blenderPass(page, samples) {
     if (!failure && (code || pending)) fail(new Error('Blender 結束 (' + code + ') ' + log));
   });
   lines.on('line', line => {
+    if (line==='EDU_CACHE_HIT') console.log('Cycles 快取命中');
     if (line.startsWith('EDU_PNG:')) pending?.resolve(line.slice('EDU_PNG:'.length));
     else if (line.startsWith('Error:')) log += line;
   });

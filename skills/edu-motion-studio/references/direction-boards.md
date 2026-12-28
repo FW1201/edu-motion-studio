@@ -81,7 +81,7 @@ for x in A B C; do npx playwright screenshot --viewport-size=1920,1080 --wait-fo
 - 三張要**拉開溫度**（安靜／中性／大膽各一），版面骨架也要不同（風格卡的 `board` 欄：split／center／editorial／stage）。
 - 三張都要過**可讀性底線**（`style-system.md` §6）：`style_apply.py` 列出的對比度警告要處理。
 
-## 展示後停下
+## 一般模式展示後停下
 
 三張一起給使用者看，每張標明：用了哪套邏輯、具體是哪個風格／標杆／設計師、一句為什麼。**然後結束這一輪，等使用者選。**不要自己選了就繼續做。
 
@@ -125,3 +125,7 @@ for x in A B C; do npx playwright screenshot --viewport-size=1920,1080 --wait-fo
 
 ---
 三候選結構與不重複檢查改寫自 [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar)（MIT © LemoLab）的 DIRECTOR.md §4、§11。方法論改寫自 [huashu-design](https://github.com/alchaincyf/huashu-design)（MIT © alchaincyf）的「設計方向顧問」與「form 推導五問」，改寫為教學動畫情境。
+
+## 使用者只借部分視覺策略
+
+依 [靜態圖拆解](textbook-design.md) 在同題實幀比較原版、參考構圖與另一種閱讀順序，記下採用和捨棄原因。指定 Vox 時可在同一卡內測 `field`、`press`、`archive`。自主模式照做比較與樣片自評，留下 `direction-approved.md`。

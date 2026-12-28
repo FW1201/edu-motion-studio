@@ -38,6 +38,11 @@ const at = opt('at'), scan = opt('scan'), overlap = args.includes('--overlap') |
 const useBlender = args.includes('--blender');
 if (useBlender && scan) throw new Error('版面掃描請用 --gl --scan');
 if (args.includes('--samples') && !useBlender) throw new Error('--samples 需要 --blender');
+if (args.includes('--cycles-cache')) {
+  const folder = opt('cycles-cache');
+  if (!folder || folder.startsWith('--') || !useBlender) throw new Error('--cycles-cache 需要目錄及 --blender');
+  process.env.EDU_CYCLES_CACHE = path.resolve(folder);
+}
 const gl = useBlender || args.includes('--gl');
 const browser = await pw.chromium.launch({ args: ['--hide-scrollbars', '--force-color-profile=srgb',
   ...(gl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] : [])] });

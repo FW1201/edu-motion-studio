@@ -27,16 +27,21 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
 
       - name: Python packages
-        run: python -m pip install --upgrade pip && python -m pip install pytest numpy sympy
+        run: python -m pip install --upgrade pip && python -m pip install pytest numpy sympy "PyMuPDF>=1.25,<2" "Pillow>=11,<13"
 
       - name: Node packages (render_seek and example)
         run: |
           npm ci --prefix skills/edu-motion-studio/scripts
           npm ci --prefix examples/handdrawn-skill-demo
-          npx --prefix skills/edu-motion-studio/scripts playwright install --with-deps chromium
+          npx --prefix skills/edu-motion-studio/scripts playwright install --with-deps chromium firefox
 
       - name: Tests
         run: python -m pytest tests -v -rs
+
+      - name: Check the offline lesson in Firefox
+        run: |
+          python skills/edu-motion-studio/scripts/math_lesson.py ellipse --practice -o "$RUNNER_TEMP/ellipse.html"
+          node skills/edu-motion-studio/scripts/lesson_review.mjs "$RUNNER_TEMP/ellipse.html" "$RUNNER_TEMP/qa-ff" --firefox --step 2
 
       - name: Remotion template typecheck
         run: |
